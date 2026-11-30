@@ -349,3 +349,142 @@ class PruebasAPI(BaseEmergencias, APITestCase):
         self.assertEqual(respuesta.status_code, 200)
         self.assertIn("/api/zonas-riesgo/", contenido)
         self.assertIn("/api/contactos-emergencia/", contenido)
+
+    def test_cp_emg_031_put_modifica_zona(self):
+        self.como(self.supervisor)
+        respuesta = self.client.put(f"/api/zonas-riesgo/{self.zona.pk}/", {
+            "nombre": "Quebrada Peñuelas Norte",
+            "delegacion": self.centro.pk,
+            "nivel_peligro": "critico",
+            "descripcion_riesgo": "Remoción en masa.",
+            "coordenadas_aprox": "-29.95, -71.27",
+        }, format="json")
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertEqual(respuesta.data["nivel_peligro"], "critico")
+        # El Supervisor puede escribir las coordenadas, pero no las recibe.
+        self.assertNotIn("coordenadas_aprox", respuesta.data)
+        self.zona.refresh_from_db()
+        self.assertEqual(self.zona.nombre, "Quebrada Peñuelas Norte")
+        self.assertEqual(self.zona.coordenadas_aprox, "-29.95, -71.27")
+
+    def test_cp_emg_032_contacto_con_zona_de_otra_delegacion_responde_400(self):
+        # El Administrador ve todas las zonas: lo que rechaza es la regla
+        # "la zona debe ser de la delegación del contacto".
+        self.como(self.admin)
+        respuesta = self.client.post("/api/contactos-emergencia/", {
+            "nombre": "Contacto cruzado",
+            "cargo": "Cargo",
+            "telefono": "132",
+            "delegacion": self.centro.pk,
+            "zona_asignada": self.zona_rural.pk,
+        }, format="json")
+
+        self.assertEqual(respuesta.status_code, 400)
+        self.assertEqual(
+            respuesta.data["zona_asignada"],
+            ["La zona asignada no pertenece a la delegación del contacto."],
+        )
+        self.assertFalse(
+            ContactoEmergencia.objects.filter(nombre="Contacto cruzado").exists()
+        )
+
+    def test_cp_emg_033_reactivar_un_registro_activo_no_cambia_nada(self):
+        # Reactivar es idempotente, igual que DELETE sobre una baja.
+        self.como(self.supervisor)
+
+        for url in (
+            f"/api/zonas-riesgo/{self.zona.pk}/reactivar/",
+            f"/api/contactos-emergencia/{self.contacto.pk}/reactivar/",
+        ):
+            respuesta = self.client.post(url)
+
+            self.assertEqual(respuesta.status_code, 200, url)
+            self.assertTrue(respuesta.data["activo"], url)
+
+    def test_cp_emg_034_reactivar_con_delegacion_de_baja_responde_409(self):
+        ZonaRiesgo.objects.filter(pk=self.zona.pk).update(activo=False)
+        ContactoEmergencia.objects.filter(pk=self.contacto.pk).update(activo=False)
+        Delegacion.objects.filter(pk=self.centro.pk).update(activo=False)
+        self.como(self.admin)
+
+        for url, registro in (
+            (f"/api/zonas-riesgo/{self.zona.pk}/reactivar/", self.zona),
+            (f"/api/contactos-emergencia/{self.contacto.pk}/reactivar/", self.contacto),
+        ):
+            respuesta = self.client.post(url)
+
+            self.assertEqual(respuesta.status_code, 409, url)
+            self.assertIn("delegación está dada de baja", respuesta.data["detail"])
+            registro.refresh_from_db()
+            self.assertFalse(registro.activo, url)
+
+    def test_cp_emg_035_reactivar_zona_con_nombre_repetido_responde_409(self):
+        # La comparación no distingue mayúsculas.
+        antigua = crear_zona(self.centro, "SECTOR NORTE", activo=False)
+        crear_zona(self.centro, "Sector Norte")
+        self.como(self.supervisor)
+
+        respuesta = self.client.post(f"/api/zonas-riesgo/{antigua.pk}/reactivar/")
+
+        self.assertEqual(respuesta.status_code, 409)
+        self.assertIn("mismo nombre", respuesta.data["detail"])
+        antigua.refresh_from_db()
+        self.assertFalse(antigua.activo)
+
+    def test_cp_emg_036_filtro_por_nivel_de_peligro(self):
+        baja = crear_zona(self.centro, "Plaza Centro", nivel_peligro="bajo")
+        self.como(self.supervisor)
+
+        altas = self.client.get("/api/zonas-riesgo/?nivel_peligro=alto")
+        bajas = self.client.get("/api/zonas-riesgo/?nivel_peligro=bajo")
+
+        self.assertEqual(altas.status_code, 200)
+        # La zona rural también es "alto", pero queda fuera de su ámbito.
+        self.assertEqual([z["id"] for z in altas.data], [self.zona.pk])
+        self.assertEqual([z["id"] for z in bajas.data], [baja.pk])
+
+    def test_cp_emg_037_filtro_de_nivel_combinado_y_valor_desconocido(self):
+        inactiva = crear_zona(self.centro, "Antigua", activo=False)
+        self.como(self.supervisor)
+
+        inactivas = self.client.get(
+            "/api/zonas-riesgo/?nivel_peligro=alto&estado=inactivos"
+        )
+        desconocido = self.client.get("/api/zonas-riesgo/?nivel_peligro=extremo")
+
+        self.assertEqual([z["id"] for z in inactivas.data], [inactiva.pk])
+        self.assertEqual(desconocido.status_code, 200)
+        self.assertEqual([z["id"] for z in desconocido.data], [self.zona.pk])
+
+    def test_cp_emg_038_swagger_muestra_ejemplos_y_filtro(self):
+        rutas = self.client.get("/api/schema/?format=json").json()["paths"]
+
+        def ejemplos(ruta, metodo, codigo):
+            respuesta = rutas[ruta][metodo]["responses"][codigo]
+            contenido = respuesta.get("content", {}).get("application/json", {})
+            return [e["value"] for e in contenido.get("examples", {}).values()]
+
+        detalle = "/api/zonas-riesgo/{id}/"
+        self.assertIn(
+            "tiene contactos asignados",
+            ejemplos(detalle, "delete", "409")[0]["detail"],
+        )
+
+        for recurso, campo in (
+            ("zonas-riesgo", "nombre"),
+            ("contactos-emergencia", "telefono"),
+        ):
+            for ruta, metodo in (
+                (f"/api/{recurso}/", "post"),
+                (f"/api/{recurso}/{{id}}/", "put"),
+            ):
+                self.assertTrue(
+                    any(campo in e for e in ejemplos(ruta, metodo, "400")),
+                    f"{metodo} {ruta}",
+                )
+
+        parametros = [
+            p["name"] for p in rutas["/api/zonas-riesgo/"]["get"]["parameters"]
+        ]
+        self.assertIn("nivel_peligro", parametros)
