@@ -1,4 +1,5 @@
-from drf_spectacular.utils import OpenApiExample, extend_schema
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiExample, OpenApiParameter, extend_schema
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
@@ -18,6 +19,7 @@ from apiAPP.views import (
 
 from .ambito import filtrar_por_ambito, verificar_ambito
 from .models import ContactoEmergencia, ZonaRiesgo
+from .openapi import con_cuerpo, ejemplo_error
 from .serializers import ContactoEmergenciaSerializer, ZonaRiesgoSerializer
 
 
@@ -56,6 +58,47 @@ def _guardar(request, serializer_class, instancia=None):
 
 
 # ============================================================
+# DOCUMENTACIÓN SWAGGER
+# ============================================================
+
+PARAM_NIVEL_PELIGRO = OpenApiParameter(
+    name="nivel_peligro",
+    type=OpenApiTypes.STR,
+    enum=[valor for valor, _ in ZonaRiesgo.NIVELES_PELIGRO],
+    description="Filtra por nivel de peligro. Un valor no reconocido se ignora.",
+)
+
+EJEMPLOS_400_ZONA = [
+    ejemplo_error("Nombre repetido en la delegación", 400, {
+        "nombre": ["Ya existe una zona activa con este nombre en la delegación."],
+    }),
+    ejemplo_error("Faltan campos o valor no permitido", 400, {
+        "nivel_peligro": ['"extremo" no es una elección válida.'],
+        "descripcion_riesgo": ["Este campo es requerido."],
+    }),
+]
+
+EJEMPLOS_400_CONTACTO = [
+    ejemplo_error("Teléfono inválido", 400, {
+        "telefono": [
+            "Ingrese un teléfono válido: solo números, espacios, guiones "
+            "o '+' (entre 3 y 20 caracteres)."
+        ],
+    }),
+    ejemplo_error("Zona de otra delegación", 400, {
+        "zona_asignada": [
+            "La zona asignada no pertenece a la delegación del contacto."
+        ],
+    }),
+]
+
+MENSAJE_ZONA_EN_USO = (
+    "No se puede dar de baja: la zona tiene contactos asignados "
+    "o reportes en curso."
+)
+
+
+# ============================================================
 # MANTENEDOR 1: ZONAS DE RIESGO
 # ============================================================
 
@@ -70,7 +113,7 @@ def _zona(request, pk):
     tags=["Zonas de riesgo"],
     summary="Listar zonas de riesgo",
     description="Solo las de su delegación, salvo el Administrador.",
-    parameters=[PARAM_ESTADO, PARAM_BUSQUEDA],
+    parameters=[PARAM_ESTADO, PARAM_BUSQUEDA, PARAM_NIVEL_PELIGRO],
     responses={200: ZonaRiesgoSerializer(many=True), 403: RESPUESTA_403},
 )
 @extend_schema(
@@ -78,7 +121,11 @@ def _zona(request, pk):
     tags=["Zonas de riesgo"],
     summary="Registrar zona de riesgo",
     request=ZonaRiesgoSerializer,
-    responses={201: ZonaRiesgoSerializer, 400: RESPUESTA_400, 403: RESPUESTA_403},
+    responses={
+        201: ZonaRiesgoSerializer,
+        400: con_cuerpo(RESPUESTA_400),
+        403: RESPUESTA_403,
+    },
     examples=[
         OpenApiExample(
             "Nueva zona",
@@ -105,6 +152,7 @@ def _zona(request, pk):
             response_only=True,
             status_codes=["200"],
         ),
+        *EJEMPLOS_400_ZONA,
     ],
 )
 @api_view(["GET", "POST"])
@@ -118,6 +166,11 @@ def zona_lista(request):
         request.user, ZonaRiesgo.objects.select_related("delegacion")
     )
     zonas = filtrar_por_estado(request, zonas)
+
+    nivel = request.query_params.get("nivel_peligro")
+    if nivel in dict(ZonaRiesgo.NIVELES_PELIGRO):
+        zonas = zonas.filter(nivel_peligro=nivel)
+
     zonas = buscar(request, zonas, ["nombre", "descripcion_riesgo", "delegacion__nombre"])
 
     return Response(
@@ -136,7 +189,13 @@ def zona_lista(request):
     tags=["Zonas de riesgo"],
     summary="Modificar zona de riesgo",
     request=ZonaRiesgoSerializer,
-    responses={200: ZonaRiesgoSerializer, 400: RESPUESTA_400, 403: RESPUESTA_403, 404: RESPUESTA_404},
+    responses={
+        200: ZonaRiesgoSerializer,
+        400: con_cuerpo(RESPUESTA_400),
+        403: RESPUESTA_403,
+        404: RESPUESTA_404,
+    },
+    examples=EJEMPLOS_400_ZONA,
 )
 @extend_schema(
     methods=["DELETE"],
@@ -146,7 +205,19 @@ def zona_lista(request):
         "Queda con activo=false. Se rechaza (409) si tiene contactos "
         "asignados o reportes en curso."
     ),
-    responses={200: ZonaRiesgoSerializer, 403: RESPUESTA_403, 404: RESPUESTA_404, 409: RESPUESTA_409},
+    responses={
+        200: ZonaRiesgoSerializer,
+        403: RESPUESTA_403,
+        404: RESPUESTA_404,
+        409: con_cuerpo(RESPUESTA_409),
+    },
+    examples=[
+        ejemplo_error(
+            "Zona con contactos o reportes en curso",
+            409,
+            {"detail": MENSAJE_ZONA_EN_USO},
+        ),
+    ],
 )
 @api_view(["GET", "PUT", "PATCH", "DELETE"])
 def zona_detalle(request, pk):
@@ -161,10 +232,7 @@ def zona_detalle(request, pk):
 
     if zona.activo:
         if not zona.puede_dar_de_baja():
-            return conflicto(
-                "No se puede dar de baja: la zona tiene contactos asignados "
-                "o reportes en curso."
-            )
+            return conflicto(MENSAJE_ZONA_EN_USO)
         zona.activo = False
         zona.save(update_fields=["activo"])
 
@@ -230,7 +298,11 @@ def _contacto(request, pk):
     tags=["Contactos de emergencia"],
     summary="Registrar contacto de emergencia",
     request=ContactoEmergenciaSerializer,
-    responses={201: ContactoEmergenciaSerializer, 400: RESPUESTA_400, 403: RESPUESTA_403},
+    responses={
+        201: ContactoEmergenciaSerializer,
+        400: con_cuerpo(RESPUESTA_400),
+        403: RESPUESTA_403,
+    },
     examples=[
         OpenApiExample(
             "Nuevo contacto",
@@ -259,6 +331,7 @@ def _contacto(request, pk):
             response_only=True,
             status_codes=["200"],
         ),
+        *EJEMPLOS_400_CONTACTO,
     ],
 )
 @api_view(["GET", "POST"])
@@ -293,7 +366,13 @@ def contacto_lista(request):
     tags=["Contactos de emergencia"],
     summary="Modificar contacto de emergencia",
     request=ContactoEmergenciaSerializer,
-    responses={200: ContactoEmergenciaSerializer, 400: RESPUESTA_400, 403: RESPUESTA_403, 404: RESPUESTA_404},
+    responses={
+        200: ContactoEmergenciaSerializer,
+        400: con_cuerpo(RESPUESTA_400),
+        403: RESPUESTA_403,
+        404: RESPUESTA_404,
+    },
+    examples=EJEMPLOS_400_CONTACTO,
 )
 @extend_schema(
     methods=["DELETE"],
