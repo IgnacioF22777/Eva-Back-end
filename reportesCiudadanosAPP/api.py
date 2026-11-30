@@ -17,6 +17,7 @@ from apiAPP.views import (
     filtrar_por_estado,
 )
 from emergenciasTerritorialesAPP.ambito import filtrar_por_ambito, verificar_ambito
+from emergenciasTerritorialesAPP.openapi import con_cuerpo, ejemplo_error
 
 from .models import DerivacionReporte, ReporteCiudadano
 from .serializers import (
@@ -62,6 +63,29 @@ def _datos_derivacion(request, derivacion):
 
 
 # ============================================================
+# DOCUMENTACIÓN SWAGGER
+# ============================================================
+
+EJEMPLOS_400_REPORTE = [
+    ejemplo_error("Teléfono del vecino inválido", 400, {
+        "telefono_vecino": [
+            "Ingrese un teléfono válido: solo números, espacios, guiones "
+            "o '+' (entre 3 y 20 caracteres)."
+        ],
+    }),
+    ejemplo_error("Faltan campos o valor no permitido", 400, {
+        "prioridad": ['"urgente" no es una elección válida.'],
+        "ubicacion": ["Este campo es requerido."],
+    }),
+]
+
+EJEMPLO_400_DERIVACION = ejemplo_error("Faltan campos", 400, {
+    "zona": ["Este campo es requerido."],
+    "contacto": ["Este campo es requerido."],
+})
+
+
+# ============================================================
 # REPORTES CIUDADANOS
 # ============================================================
 
@@ -90,7 +114,11 @@ PARAM_SITUACION = OpenApiParameter(
     summary="Registrar reporte ciudadano",
     description="El reporte queda pendiente hasta que se derive.",
     request=ReporteCiudadanoSerializer,
-    responses={201: ReporteCiudadanoSerializer, 400: RESPUESTA_400, 403: RESPUESTA_403},
+    responses={
+        201: ReporteCiudadanoSerializer,
+        400: con_cuerpo(RESPUESTA_400),
+        403: RESPUESTA_403,
+    },
     examples=[
         OpenApiExample(
             "Nuevo reporte",
@@ -106,6 +134,7 @@ PARAM_SITUACION = OpenApiParameter(
             },
             request_only=True,
         ),
+        *EJEMPLOS_400_REPORTE,
     ],
 )
 @api_view(["GET", "POST"])
@@ -157,11 +186,17 @@ def reporte_lista(request):
     request=ReporteCiudadanoSerializer,
     responses={
         200: ReporteCiudadanoSerializer,
-        400: RESPUESTA_400,
+        400: con_cuerpo(RESPUESTA_400),
         403: RESPUESTA_403,
         404: RESPUESTA_404,
-        409: RESPUESTA_409,
+        409: con_cuerpo(RESPUESTA_409),
     },
+    examples=[
+        *EJEMPLOS_400_REPORTE,
+        ejemplo_error("Reporte resuelto", 409, {
+            "detail": "El reporte ya está resuelto: no se puede modificar.",
+        }),
+    ],
 )
 @extend_schema(
     methods=["DELETE"],
@@ -291,9 +326,9 @@ PARAM_VIGENTES = OpenApiParameter(
     request=DerivacionCrearSerializer,
     responses={
         201: DerivacionSerializer,
-        400: RESPUESTA_400,
+        400: con_cuerpo(RESPUESTA_400),
         403: RESPUESTA_403,
-        409: RESPUESTA_409,
+        409: con_cuerpo(RESPUESTA_409),
     },
     examples=[
         OpenApiExample(
@@ -312,6 +347,7 @@ PARAM_VIGENTES = OpenApiParameter(
             response_only=True,
             status_codes=["409"],
         ),
+        EJEMPLO_400_DERIVACION,
     ],
 )
 @api_view(["GET", "POST"])
@@ -383,11 +419,51 @@ def derivacion_lista(request):
     request=DerivacionModificarSerializer,
     responses={
         200: DerivacionSerializer,
-        400: RESPUESTA_400,
+        400: con_cuerpo(RESPUESTA_400),
         403: RESPUESTA_403,
         404: RESPUESTA_404,
-        409: RESPUESTA_409,
+        409: con_cuerpo(RESPUESTA_409),
     },
+    examples=[
+        OpenApiExample(
+            "Corregir la derivación vigente",
+            value={
+                "zona": 3,
+                "contacto": 5,
+                "observacion": "Se cambia el contacto por turno de fin de semana.",
+            },
+            request_only=True,
+        ),
+        OpenApiExample(
+            "Respuesta para el perfil Usuario (sin el funcionario)",
+            value={
+                "id": 12,
+                "reporte": 7,
+                "reporte_estado": "derivado",
+                "zona": 3,
+                "zona_nombre": "Quebrada Peñuelas",
+                "contacto": 5,
+                "contacto_nombre": "Central de Bomberos",
+                "observacion": "Se cambia el contacto por turno de fin de semana.",
+                "fecha": "2026-11-30T10:15:00-03:00",
+                "activo": True,
+                "anulada": False,
+            },
+            response_only=True,
+            status_codes=["200"],
+        ),
+        ejemplo_error("PUT sin los campos obligatorios", 400, {
+            "zona": ["Este campo es requerido."],
+            "contacto": ["Este campo es requerido."],
+            "observacion": ["Este campo es requerido."],
+        }),
+        ejemplo_error("Derivación histórica", 409, {
+            "detail": (
+                "Solo se puede operar la derivación vigente; esta ya es "
+                "histórica."
+            ),
+        }),
+    ],
 )
 @extend_schema(
     methods=["DELETE"],

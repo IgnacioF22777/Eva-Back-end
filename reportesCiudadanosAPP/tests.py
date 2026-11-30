@@ -4,6 +4,7 @@ from django.test import TestCase
 from django.urls import reverse
 from rest_framework.test import APITestCase
 
+from delegacionesAPP.models import Delegacion
 from emergenciasTerritorialesAPP.tests import BaseEmergencias, crear_contacto, crear_zona
 
 from .models import DerivacionReporte, ReporteCiudadano
@@ -398,3 +399,123 @@ class PruebasAPIReportes(BaseReportes, APITestCase):
 
         respuesta = self.client.delete(f"/api/reportes/{self.reporte.pk}/")
         self.assertEqual(respuesta.status_code, 409)
+
+    def test_cp_rep_033_put_modifica_reporte_y_conserva_lo_protegido(self):
+        self.como(self.supervisor)
+        # El Supervisor no recibe los datos del vecino, así que no los envía.
+        respuesta = self.client.put(f"/api/reportes/{self.reporte.pk}/", {
+            "delegacion": self.centro.pk,
+            "tipo": "baches",
+            "prioridad": "baja",
+            "descripcion": "Bache frente a la plaza.",
+            "ubicacion": "Av. Francisco de Aguirre 350",
+            "estado": "resuelto",
+        }, format="json")
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.reporte.refresh_from_db()
+        self.assertEqual(self.reporte.tipo, "baches")
+        self.assertEqual(self.reporte.ubicacion, "Av. Francisco de Aguirre 350")
+        # El estado solo cambia por la transacción.
+        self.assertEqual(self.reporte.estado, "pendiente")
+        # Un PUT sin los datos del vecino no los borra.
+        self.assertEqual(self.reporte.nombre_vecino, "Juan Soto")
+        self.assertEqual(self.reporte.telefono_vecino, "+56 9 8765 4321")
+        self.assertEqual(self.reporte.email_vecino, "juan.soto@correo.cl")
+
+    def test_cp_rep_034_usuario_no_ve_el_funcionario_en_las_derivaciones(self):
+        self.como(self.supervisor)
+        pk = self.derivar_api().data["id"]
+
+        for usuario in (self.supervisor, self.administrativo):
+            self.como(usuario)
+            listado = self.client.get("/api/derivaciones/")
+            detalle = self.client.get(f"/api/derivaciones/{pk}/")
+
+            self.assertEqual(listado.status_code, 200)
+            self.assertEqual(detalle.status_code, 200)
+            self.assertEqual([d["id"] for d in listado.data], [pk])
+            self.assertNotIn("usuario_nombre", listado.data[0])
+            self.assertNotIn("usuario_nombre", detalle.data)
+
+        self.como(self.admin)
+        self.assertIn("usuario_nombre", self.client.get("/api/derivaciones/").data[0])
+        self.assertIn(
+            "usuario_nombre", self.client.get(f"/api/derivaciones/{pk}/").data
+        )
+
+    def test_cp_rep_035_derivacion_inexistente_responde_404(self):
+        self.como(self.admin)
+        url = "/api/derivaciones/99999/"
+
+        for metodo in ("get", "put", "patch", "delete"):
+            respuesta = getattr(self.client, metodo)(url)
+
+            self.assertEqual(respuesta.status_code, 404, metodo)
+            self.assertEqual(respuesta.data["detail"], "Derivación no encontrada.")
+
+    def test_cp_rep_036_reactivar_un_reporte_activo_no_cambia_nada(self):
+        self.como(self.supervisor)
+        respuesta = self.client.post(f"/api/reportes/{self.reporte.pk}/reactivar/")
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertTrue(respuesta.data["activo"])
+        self.assertEqual(respuesta.data["estado"], "pendiente")
+
+    def test_cp_rep_037_reactivar_con_delegacion_de_baja_responde_409(self):
+        ReporteCiudadano.objects.filter(pk=self.reporte.pk).update(activo=False)
+        Delegacion.objects.filter(pk=self.centro.pk).update(activo=False)
+        self.como(self.admin)
+
+        respuesta = self.client.post(f"/api/reportes/{self.reporte.pk}/reactivar/")
+
+        self.assertEqual(respuesta.status_code, 409)
+        self.assertIn("delegación está dada de baja", respuesta.data["detail"])
+        self.reporte.refresh_from_db()
+        self.assertFalse(self.reporte.activo)
+
+    def test_cp_rep_038_filtro_por_situacion(self):
+        derivado = crear_reporte(self.centro, descripcion="Bache profundo")
+        derivar_reporte(self.supervisor, derivado.pk, self.zona.pk, self.contacto.pk)
+        self.como(self.supervisor)
+
+        def ids(consulta):
+            respuesta = self.client.get(f"/api/reportes/{consulta}")
+            self.assertEqual(respuesta.status_code, 200)
+            return sorted(r["id"] for r in respuesta.data)
+
+        # El reporte rural sigue pendiente, pero queda fuera de su ámbito.
+        self.assertEqual(ids("?situacion=pendiente"), [self.reporte.pk])
+        self.assertEqual(ids("?situacion=derivado"), [derivado.pk])
+        self.assertEqual(ids("?situacion=resuelto"), [])
+        # "estado" es el filtro de baja lógica, no la situación del reporte.
+        self.assertEqual(
+            ids("?estado=pendiente"), sorted([self.reporte.pk, derivado.pk])
+        )
+
+    def test_cp_rep_039_swagger_muestra_put_errores_y_filtro(self):
+        rutas = self.client.get("/api/schema/?format=json").json()["paths"]
+        put = rutas["/api/derivaciones/{id}/"]["put"]
+
+        def valores(contenido):
+            ejemplos = contenido["content"]["application/json"].get("examples", {})
+            return [e["value"] for e in ejemplos.values()]
+
+        self.assertTrue(
+            any(
+                {"zona", "contacto", "observacion"} <= set(v)
+                for v in valores(put["requestBody"])
+            )
+        )
+        self.assertIn("zona", valores(put["responses"]["400"])[0])
+        self.assertIn("histórica", valores(put["responses"]["409"])[0]["detail"])
+        self.assertIn(
+            "delegación",
+            valores(rutas["/api/derivaciones/"]["post"]["responses"]["409"])[0]["detail"],
+        )
+        self.assertIn(
+            "telefono_vecino",
+            valores(rutas["/api/reportes/"]["post"]["responses"]["400"])[0],
+        )
+        parametros = [p["name"] for p in rutas["/api/reportes/"]["get"]["parameters"]]
+        self.assertIn("situacion", parametros)
