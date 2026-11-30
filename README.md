@@ -591,10 +591,12 @@ python manage.py test --settings=config.settings_pruebas
 
 ### Último resultado registrado
 
-**818 pruebas OK** en `main` (commit `1a9b883`, tras los PR #30 y #36):
+**824 pruebas OK** (tras los PR #37 y #38, más CP-SEG-009: Swagger documenta el 401 en las rutas protegidas):
 
 | Fecha | Entorno | Resultado |
 |---|---|---|
+| 30-11-2026 | Equipo local: SQLite en memoria, Python 3.13 (`--settings=config.settings_pruebas`), con CP-SEG-009 | 824 OK, sin pruebas omitidas |
+| 30-11-2026 | Equipo local: SQLite en memoria, Python 3.13, commit `92c97c7` | 823 OK, sin pruebas omitidas |
 | 26-11-2026 | Servidor AWS EC2: MariaDB 10.5, Python 3.13 (`python manage.py test`), commit `1a9b883` | 818 OK en 241 s, sin pruebas omitidas |
 | 25-11-2026 | Equipo local: SQLite en memoria, Python 3.12 (`--settings=config.settings_pruebas`) | 818 OK en 41 s |
 | 24-11-2026 | Servidor AWS EC2: MariaDB 10.5, Python 3.13 (`python manage.py test`), commit `5e0059a` | 814 OK en 240 s, sin pruebas omitidas (antes del PR #30) |
@@ -610,6 +612,9 @@ python manage.py test --settings=config.settings_pruebas
   ejecutaba por tener el mismo nombre que otra (DEF-13).
 - La ejecución sobre MariaDB cubre el caso CM-005 y la reejecución de DEF-06
   (descargas que cerraban la conexión a MariaDB).
+- CP-SEG-009 (30-11-2026) comprueba que Swagger documenta la respuesta `401`
+  en cada endpoint protegido con JWT (`apiAPP/openapi.py`, hook de
+  drf-spectacular), como pide la pauta en "respuestas posibles".
 
 La suite cubre autenticación, recuperación de contraseña, permisos por perfil,
 CRUD de los mantenedores, búsqueda, duplicados, baja lógica, reactivación,
@@ -725,10 +730,15 @@ actual y se proponen como trabajo futuro:
   (3306) y Gunicorn (socket Unix) no se exponen.
 - Despliegue validado con respaldo previo de la base, migraciones, recolección
   de estáticos y reinicio de Gunicorn.
-- Último despliegue: 25-11-2026, `main` en el commit `1a9b883` (incluye el
-  PR #30 de diseño responsivo y contraste), con respaldo previo de la base.
-  El 26-11-2026 se ejecutó la batería completa sobre MariaDB en la EC2
-  (818 pruebas OK, commit `1a9b883`).
+- Último despliegue: 30-11-2026, `main` con el PR #39 (CP-SEG-009: Swagger
+  documenta el `401` en las rutas protegidas), con respaldo previo de la base.
+  Antes de desplegar se verificó por SSH que el servidor estaba en el commit
+  `92c97c7` (PR #38 de rediseño de la interfaz), con Gunicorn, Nginx y
+  MariaDB activos, `manage.py check` sin problemas y 56 migraciones
+  aplicadas, sin pendientes. El PR #39 no agrega migraciones.
+- Despliegue anterior: 25-11-2026, commit `1a9b883` (PR #30 de diseño
+  responsivo y contraste), con respaldo previo de la base. El 26-11-2026 se
+  ejecutó la batería completa sobre MariaDB en la EC2 (818 pruebas OK).
 
 ## Estructura del Proyecto
 

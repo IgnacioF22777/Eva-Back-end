@@ -41,6 +41,25 @@ class PruebasDatosSensiblesDelegacion(BaseAPI):
         esquema = self.client.get("/api/schema/").content.decode()
         self.assertIn("solo lo recibe el perfil Administrador", esquema)
 
+    def test_cp_seg_009_swagger_documenta_401_en_rutas_protegidas(self):
+        self.como(self.admin)
+        rutas = self.client.get("/api/schema/?format=json").json()["paths"]
+
+        # Mantenedores y transacción T1: protegidos con JWT.
+        for ruta, metodo in (
+            ("/api/delegaciones/", "get"),
+            ("/api/delegaciones/{id}/", "delete"),
+            ("/api/servicios/{id}/", "put"),
+            ("/api/asignaciones/", "post"),
+        ):
+            self.assertIn("401", rutas[ruta][metodo]["responses"], ruta)
+
+        # El token conserva su propia descripción del 401 (credenciales).
+        self.assertEqual(
+            rutas["/api/token/"]["post"]["responses"]["401"]["description"],
+            "Credenciales inválidas.",
+        )
+
 
 class PruebasErroresJSON(BaseAPI):
 

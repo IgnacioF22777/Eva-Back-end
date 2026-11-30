@@ -391,6 +391,12 @@ SPECTACULAR_SETTINGS = {
     ),
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    # El hook por defecto (enums) se conserva; el segundo documenta la
+    # respuesta 401 en cada endpoint protegido con JWT (apiAPP/openapi.py).
+    "POSTPROCESSING_HOOKS": [
+        "drf_spectacular.hooks.postprocess_schema_enums",
+        "apiAPP.openapi.agregar_respuesta_401",
+    ],
     "COMPONENT_SPLIT_REQUEST": True,
     # Orden de las secciones en Swagger y ReDoc.
     "TAGS": [
