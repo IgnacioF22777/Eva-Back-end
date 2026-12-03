@@ -11,8 +11,8 @@ from . import views
 # RUTAS DE LA API RESTFUL (todas bajo /api/)
 # ============================================================
 # Cada recurso tiene una ruta de colección (listar y crear) y una de
-# detalle (consultar, modificar y dar de baja), más una acción para
-# reactivar los registros dados de baja.
+# detalle (consultar, modificar y eliminar de la base con DELETE), más
+# las acciones /desactivar/ (baja lógica) y /reactivar/.
 
 urlpatterns = [
     # Autenticación JWT
@@ -36,6 +36,11 @@ urlpatterns = [
         name="api_delegacion_detalle",
     ),
     path(
+        "delegaciones/<int:pk>/desactivar/",
+        views.delegacion_desactivar,
+        name="api_delegacion_desactivar",
+    ),
+    path(
         "delegaciones/<int:pk>/reactivar/",
         views.delegacion_reactivar,
         name="api_delegacion_reactivar",
@@ -47,6 +52,11 @@ urlpatterns = [
         "servicios/<int:pk>/",
         views.servicio_detalle,
         name="api_servicio_detalle",
+    ),
+    path(
+        "servicios/<int:pk>/desactivar/",
+        views.servicio_desactivar,
+        name="api_servicio_desactivar",
     ),
     path(
         "servicios/<int:pk>/reactivar/",
@@ -66,6 +76,11 @@ urlpatterns = [
         name="api_compromiso_detalle",
     ),
     path(
+        "compromisos/<int:pk>/desactivar/",
+        views.compromiso_desactivar,
+        name="api_compromiso_desactivar",
+    ),
+    path(
         "compromisos/<int:pk>/reactivar/",
         views.compromiso_reactivar,
         name="api_compromiso_reactivar",
@@ -77,6 +92,11 @@ urlpatterns = [
         "catalogo/<int:pk>/",
         views.catalogo_detalle,
         name="api_catalogo_detalle",
+    ),
+    path(
+        "catalogo/<int:pk>/desactivar/",
+        views.catalogo_desactivar,
+        name="api_catalogo_desactivar",
     ),
     path(
         "catalogo/<int:pk>/reactivar/",
@@ -95,6 +115,11 @@ urlpatterns = [
     # Metas
     path("metas/", views.meta_lista, name="api_meta_lista"),
     path("metas/<int:pk>/", views.meta_detalle, name="api_meta_detalle"),
+    path(
+        "metas/<int:pk>/desactivar/",
+        views.meta_desactivar,
+        name="api_meta_desactivar",
+    ),
     path(
         "metas/<int:pk>/reactivar/",
         views.meta_reactivar,
