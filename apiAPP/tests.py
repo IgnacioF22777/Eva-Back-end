@@ -265,16 +265,22 @@ class PruebasDelegaciones(BaseAPI):
     def test_cp_api_017_baja_bloqueada_con_servicios_activos(self):
         Servicio.objects.create(delegacion=self.centro, nombre="Aseo")
 
-        respuesta = self.client.delete(f"/api/delegaciones/{self.centro.pk}/")
+        eliminar = self.client.delete(f"/api/delegaciones/{self.centro.pk}/")
+        desactivar = self.client.post(
+            f"/api/delegaciones/{self.centro.pk}/desactivar/"
+        )
 
-        self.assertEqual(respuesta.status_code, 409)
+        # Ni se elimina (la base protege al servicio) ni se da de baja.
+        self.assertEqual(eliminar.status_code, 409)
+        self.assertIn("desactivar", eliminar.data["detail"])
+        self.assertEqual(desactivar.status_code, 409)
         self.centro.refresh_from_db()
         self.assertTrue(self.centro.activo)
 
     def test_cp_api_018_baja_logica_y_reactivacion(self):
         url = f"/api/delegaciones/{self.rural.pk}/"
 
-        respuesta = self.client.delete(url)
+        respuesta = self.client.post(f"{url}desactivar/")
         self.assertEqual(respuesta.status_code, 200)
         self.assertFalse(respuesta.data["activo"])
 
@@ -291,6 +297,32 @@ class PruebasDelegaciones(BaseAPI):
         respuesta = self.client.post(f"{url}reactivar/")
         self.assertEqual(respuesta.status_code, 200)
         self.assertTrue(respuesta.data["activo"])
+
+    def test_cp_api_036_delete_elimina_la_delegacion_de_la_base(self):
+        url = f"/api/delegaciones/{self.rural.pk}/"
+
+        respuesta = self.client.delete(url)
+
+        self.assertEqual(respuesta.status_code, 204)
+        self.assertFalse(Delegacion.objects.filter(pk=self.rural.pk).exists())
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.assertEqual(self.client.delete(url).status_code, 404)
+
+    def test_cp_api_037_delete_elimina_el_servicio_de_la_base(self):
+        servicio = Servicio.objects.create(delegacion=self.centro, nombre="Aseo")
+
+        respuesta = self.client.delete(f"/api/servicios/{servicio.pk}/")
+
+        self.assertEqual(respuesta.status_code, 204)
+        self.assertFalse(Servicio.objects.filter(pk=servicio.pk).exists())
+
+    def test_cp_api_038_supervisor_no_elimina_delegaciones(self):
+        self.como(self.supervisor)
+
+        respuesta = self.client.delete(f"/api/delegaciones/{self.rural.pk}/")
+
+        self.assertEqual(respuesta.status_code, 403)
+        self.assertTrue(Delegacion.objects.filter(pk=self.rural.pk).exists())
 
     def test_cp_api_019_modificar_parcial(self):
         respuesta = self.client.patch(
@@ -551,6 +583,18 @@ class PruebasMaestros(BaseAPI):
         self.assertEqual(respuesta.status_code, 409)
         self.actividad.refresh_from_db()
         self.assertTrue(self.actividad.activo)
+
+    def test_cp_api_039_delete_elimina_actividad_y_meta_sin_dependencias(self):
+        meta_pk = self.crear_meta("M1", "50").pk
+        libre = CatalogoActividad.objects.create(codigo="LIBRE", nombre="Libre")
+
+        meta = self.client.delete(f"/api/metas/{meta_pk}/")
+        actividad = self.client.delete(f"/api/catalogo/{libre.pk}/")
+
+        self.assertEqual(meta.status_code, 204)
+        self.assertEqual(actividad.status_code, 204)
+        self.assertFalse(Meta.objects.filter(pk=meta_pk).exists())
+        self.assertFalse(CatalogoActividad.objects.filter(pk=libre.pk).exists())
 
     def test_cp_api_031_meta_que_supera_100_del_cargo_se_rechaza(self):
         self.crear_meta("M1", "90", cargo=self.cargo)

@@ -1,5 +1,6 @@
 from django.core.cache import cache
-from django.db.models import Q
+from django.db import transaction
+from django.db.models import ProtectedError, Q, RestrictedError
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import (
     OpenApiExample,
@@ -76,6 +77,39 @@ RESPUESTA_409 = OpenApiResponse(
 def conflicto(mensaje):
     """409: la solicitud es válida, pero una regla de negocio la impide."""
     return Response({"detail": mensaje}, status=status.HTTP_409_CONFLICT)
+
+
+RESPUESTAS_ELIMINAR = {
+    204: OpenApiResponse(description="Eliminado definitivamente de la base."),
+    404: RESPUESTA_404,
+    409: OpenApiResponse(
+        description=(
+            "Tiene registros asociados y la base no permite dejarlos "
+            "huérfanos: no se elimina nada."
+        )
+    ),
+}
+
+
+def eliminar_definitivo(instancia, descripcion, ruta_desactivar):
+    """
+    DELETE de la API: borra el registro de la base (204).
+
+    Las llaves foráneas del sistema son PROTECT, así que si otro registro
+    depende de este la base rechaza el borrado y se responde 409 sin
+    eliminar nada. La baja lógica sigue disponible en /desactivar/.
+    """
+    try:
+        with transaction.atomic():
+            instancia.delete()
+    except (ProtectedError, RestrictedError):
+        return conflicto(
+            f"No se puede eliminar {descripcion}: tiene registros asociados. "
+            "Elimine primero esos registros, o use "
+            f"POST {ruta_desactivar} para darlo de baja (baja lógica)."
+        )
+
+    return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 def filtrar_por_estado(request, queryset):
@@ -320,12 +354,13 @@ def delegacion_lista(request):
 @extend_schema(
     methods=["DELETE"],
     tags=["Delegaciones"],
-    summary="Dar de baja delegación (baja lógica)",
+    summary="Eliminar delegación",
     description=(
-        "No se elimina: queda con activo=false. Se rechaza (409) si tiene "
-        "servicios o compromisos activos."
+        "Elimina la delegación de la base de datos (204). Se rechaza (409) "
+        "si tiene registros asociados (servicios, compromisos, vecinos, "
+        "etc.). Para la baja lógica use POST /api/delegaciones/{id}/desactivar/."
     ),
-    responses={200: DelegacionSerializer, 404: RESPUESTA_404, 409: RESPUESTA_409},
+    responses=RESPUESTAS_ELIMINAR,
 )
 @api_view(["GET", "PUT", "PATCH", "DELETE"])
 def delegacion_detalle(request, pk):
@@ -342,6 +377,29 @@ def delegacion_detalle(request, pk):
         return actualizar(request, DelegacionSerializer, delegacion)
 
     exigir_permiso(request, Delegacion, "delete")
+    return eliminar_definitivo(
+        delegacion,
+        f"la delegación '{delegacion.nombre}'",
+        f"/api/delegaciones/{pk}/desactivar/",
+    )
+
+
+@extend_schema(
+    tags=["Delegaciones"],
+    summary="Dar de baja delegación (baja lógica)",
+    description=(
+        "No se elimina: queda con activo=false y se puede reactivar. Se "
+        "rechaza (409) si tiene servicios o compromisos activos."
+    ),
+    request=None,
+    responses={200: DelegacionSerializer, 404: RESPUESTA_404, 409: RESPUESTA_409},
+)
+@api_view(["POST"])
+def delegacion_desactivar(request, pk):
+    exigir_permiso(request, Delegacion, "delete")
+    delegacion = obtener_o_404(
+        Delegacion.objects.all(), pk, "Delegación no encontrada."
+    )
 
     if delegacion.activo:
         if not delegacion.puede_dar_de_baja():
@@ -479,9 +537,13 @@ def servicio_lista(request):
 @extend_schema(
     methods=["DELETE"],
     tags=["Servicios"],
-    summary="Dar de baja servicio (baja lógica)",
-    description="Se rechaza (409) si tiene compromisos activos asignados.",
-    responses={200: ServicioSerializer, 404: RESPUESTA_404, 409: RESPUESTA_409},
+    summary="Eliminar servicio",
+    description=(
+        "Elimina el servicio de la base de datos (204). Se rechaza (409) si "
+        "tiene compromisos o asignaciones asociados. Para la baja lógica use "
+        "POST /api/servicios/{id}/desactivar/."
+    ),
+    responses=RESPUESTAS_ELIMINAR,
 )
 @api_view(["GET", "PUT", "PATCH", "DELETE"])
 def servicio_detalle(request, pk):
@@ -497,6 +559,32 @@ def servicio_detalle(request, pk):
 
     if request.method in ("PUT", "PATCH"):
         return actualizar(request, ServicioSerializer, servicio)
+
+    return eliminar_definitivo(
+        servicio,
+        f"el servicio '{servicio.nombre}'",
+        f"/api/servicios/{pk}/desactivar/",
+    )
+
+
+@extend_schema(
+    tags=["Servicios"],
+    summary="Dar de baja servicio (baja lógica)",
+    description=(
+        "No se elimina: queda con activo=false y se puede reactivar. Se "
+        "rechaza (409) si tiene compromisos activos asignados."
+    ),
+    request=None,
+    responses={200: ServicioSerializer, 404: RESPUESTA_404, 409: RESPUESTA_409},
+)
+@api_view(["POST"])
+def servicio_desactivar(request, pk):
+    exigir_permiso(request, Servicio, "delete")
+    servicio = obtener_o_404(
+        Servicio.objects.select_related("delegacion"),
+        pk,
+        "Servicio no encontrado.",
+    )
 
     if servicio.activo:
         if servicio.compromisos.filter(activo=True).exists():
@@ -638,8 +726,13 @@ def compromiso_lista(request):
 @extend_schema(
     methods=["DELETE"],
     tags=["Compromisos"],
-    summary="Dar de baja compromiso (baja lógica)",
-    responses={200: CompromisoSerializer, 403: RESPUESTA_403, 404: RESPUESTA_404},
+    summary="Eliminar compromiso",
+    description=(
+        "Elimina el compromiso de la base de datos (204). Se rechaza (409) "
+        "si ya tiene asignaciones o avances (su historial). Para la baja "
+        "lógica use POST /api/compromisos/{id}/desactivar/."
+    ),
+    responses={**RESPUESTAS_ELIMINAR, 403: RESPUESTA_403},
 )
 @api_view(["GET", "PUT", "PATCH", "DELETE"])
 def compromiso_detalle(request, pk):
@@ -651,6 +744,25 @@ def compromiso_detalle(request, pk):
 
     if request.method in ("PUT", "PATCH"):
         return actualizar(request, CompromisoSerializer, compromiso)
+
+    return eliminar_definitivo(
+        compromiso,
+        "el compromiso",
+        f"/api/compromisos/{pk}/desactivar/",
+    )
+
+
+@extend_schema(
+    tags=["Compromisos"],
+    summary="Dar de baja compromiso (baja lógica)",
+    description="No se elimina: queda con activo=false y se puede reactivar.",
+    request=None,
+    responses={200: CompromisoSerializer, 403: RESPUESTA_403, 404: RESPUESTA_404},
+)
+@api_view(["POST"])
+def compromiso_desactivar(request, pk):
+    exigir_permiso(request, Compromiso, "delete")
+    compromiso = obtener_compromiso(request, pk)
 
     if compromiso.activo:
         compromiso.activo = False
@@ -766,9 +878,13 @@ def catalogo_lista(request):
 @extend_schema(
     methods=["DELETE"],
     tags=["Catálogo de actividades"],
-    summary="Dar de baja actividad (baja lógica)",
-    description="Se rechaza (409) si la actividad tiene metas activas.",
-    responses={200: CatalogoActividadSerializer, 409: RESPUESTA_409},
+    summary="Eliminar actividad",
+    description=(
+        "Elimina la actividad de la base de datos (204). Se rechaza (409) "
+        "si tiene metas o registros asociados. Para la baja lógica use "
+        "POST /api/catalogo/{id}/desactivar/."
+    ),
+    responses=RESPUESTAS_ELIMINAR,
 )
 @api_view(["GET", "PUT", "PATCH", "DELETE"])
 def catalogo_detalle(request, pk):
@@ -780,10 +896,35 @@ def catalogo_detalle(request, pk):
         exigir_permiso(request, CatalogoActividad)
         return Response(CatalogoActividadSerializer(actividad).data)
 
-    exigir_permiso(request, CatalogoActividad, "change")
-
     if request.method in ("PUT", "PATCH"):
+        exigir_permiso(request, CatalogoActividad, "change")
         return actualizar(request, CatalogoActividadSerializer, actividad)
+
+    exigir_permiso(request, CatalogoActividad, "delete")
+    return eliminar_definitivo(
+        actividad,
+        f"la actividad '{actividad.codigo}'",
+        f"/api/catalogo/{pk}/desactivar/",
+    )
+
+
+@extend_schema(
+    tags=["Catálogo de actividades"],
+    summary="Dar de baja actividad (baja lógica)",
+    description=(
+        "No se elimina: queda con activo=false y se puede reactivar. Se "
+        "rechaza (409) si la actividad tiene metas activas."
+    ),
+    request=None,
+    responses={200: CatalogoActividadSerializer, 404: RESPUESTA_404, 409: RESPUESTA_409},
+)
+@api_view(["POST"])
+def catalogo_desactivar(request, pk):
+    # Igual que en la web, dar de baja una actividad usa el permiso "change".
+    exigir_permiso(request, CatalogoActividad, "change")
+    actividad = obtener_o_404(
+        CatalogoActividad.objects.all(), pk, "Actividad no encontrada."
+    )
 
     if actividad.activo:
         if actividad.metas.filter(activo=True).exists():
@@ -1037,9 +1178,13 @@ def meta_lista(request):
 @extend_schema(
     methods=["DELETE"],
     tags=["Metas"],
-    summary="Dar de baja meta (baja lógica)",
-    description="No se modifican metas de períodos cerrados (409).",
-    responses={200: MetaSerializer, 404: RESPUESTA_404, 409: RESPUESTA_409},
+    summary="Eliminar meta",
+    description=(
+        "Elimina la meta de la base de datos (204). Se rechaza (409) si el "
+        "período está cerrado o si la meta tiene registros asociados. Para "
+        "la baja lógica use POST /api/metas/{id}/desactivar/."
+    ),
+    responses=RESPUESTAS_ELIMINAR,
 )
 @api_view(["GET", "PUT", "PATCH", "DELETE"])
 def meta_detalle(request, pk):
@@ -1053,14 +1198,43 @@ def meta_detalle(request, pk):
         exigir_permiso(request, MetaModelo)
         return Response(MetaSerializer(meta).data)
 
-    # Igual que en la web, la baja de una meta usa el permiso "change".
-    exigir_permiso(request, MetaModelo, "change")
+    exigir_permiso(
+        request, MetaModelo, "delete" if request.method == "DELETE" else "change"
+    )
 
     if meta.periodo.cerrado:
         return conflicto("No se pueden modificar metas de períodos cerrados.")
 
     if request.method in ("PUT", "PATCH"):
         return actualizar(request, MetaSerializer, meta)
+
+    return eliminar_definitivo(
+        meta, f"la meta '{meta.codigo}'", f"/api/metas/{pk}/desactivar/"
+    )
+
+
+@extend_schema(
+    tags=["Metas"],
+    summary="Dar de baja meta (baja lógica)",
+    description=(
+        "No se elimina: queda con activo=false y se puede reactivar. No se "
+        "modifican metas de períodos cerrados (409)."
+    ),
+    request=None,
+    responses={200: MetaSerializer, 404: RESPUESTA_404, 409: RESPUESTA_409},
+)
+@api_view(["POST"])
+def meta_desactivar(request, pk):
+    # Igual que en la web, la baja de una meta usa el permiso "change".
+    exigir_permiso(request, MetaModelo, "change")
+    meta = obtener_o_404(
+        MetaModelo.objects.select_related("periodo", "actividad", "cargo"),
+        pk,
+        "Meta no encontrada.",
+    )
+
+    if meta.periodo.cerrado:
+        return conflicto("No se pueden modificar metas de períodos cerrados.")
 
     if meta.activo:
         meta.activo = False
