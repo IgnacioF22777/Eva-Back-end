@@ -105,7 +105,9 @@ def guardar_nino(request, form):
         CampanaRegalo.objects.select_for_update().get(pk=nino.campana_id)
 
         if nino.pk is None:
-            nino.delegacion_id = verificar_puede_inscribir(request.user)
+            nino.delegacion_id = verificar_puede_inscribir(
+                request.user, form.cleaned_data.get("delegacion")
+            )
             nino.registrado_por = request.user
 
         try:
@@ -124,7 +126,7 @@ def guardar_nino(request, form):
 @permission_required("beneficiosAPP.add_ninoinscrito", raise_exception=True)
 def nino_crear(request):
     verificar_puede_inscribir(request.user)
-    form = NinoInscritoForm(request.POST or None)
+    form = NinoInscritoForm(request.POST or None, usuario=request.user)
 
     if not form.fields["campana"].queryset.exists():
         messages.warning(

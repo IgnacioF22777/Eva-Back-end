@@ -1,5 +1,8 @@
 from django import forms
 
+from delegacionesAPP.models import Delegacion
+from tubo_gestionAPP.ambito import delegacion_id_de, es_global
+
 from .models import CampanaRegalo, NinoInscrito
 
 
@@ -18,8 +21,21 @@ class NinoInscritoForm(forms.ModelForm):
             ),
         }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, usuario=None, **kwargs):
         super().__init__(*args, **kwargs)
+
+        # El Administrador elige para qué delegación inscribe (puede no
+        # tener una asignada). Los demás perfiles inscriben siempre en la
+        # suya, que pone el sistema.
+        if not self.instance.pk and usuario is not None and es_global(usuario):
+            self.fields["delegacion"] = forms.ModelChoiceField(
+                label="Delegación",
+                queryset=Delegacion.objects.filter(activo=True).order_by("nombre"),
+                initial=delegacion_id_de(usuario),
+                empty_label="Seleccione una delegación",
+                widget=forms.Select(attrs={"class": "form-select"}),
+            )
+            self.order_fields(["delegacion"])
 
         # Al inscribir, solo campañas con inscripciones abiertas. Al
         # corregir, la campaña no se cambia (se anula y se inscribe de nuevo).
