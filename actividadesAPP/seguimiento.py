@@ -23,6 +23,7 @@ from datetime import date
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.paginator import Paginator
 from django.db.models import Count, Q
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
@@ -151,6 +152,8 @@ def volver(request, por_defecto):
 # VERIFICACIÓN (DELEGADO)
 # ============================================================
 
+POR_PAGINA_VERIFICACION = 100
+
 @login_required
 @permission_required("actividadesAPP.verificar_registroactividad", raise_exception=True)
 def verificacion_lista(request):
@@ -175,8 +178,18 @@ def verificacion_lista(request):
 
     registros, filtros = aplicar_filtros(request, registros, delegacion)
 
+    # Paginación: antes se mostraban solo los primeros 300 registros y el
+    # resto no se podía alcanzar desde la pantalla.
+    pagina = Paginator(
+        registros.order_by("fecha_actividad", "fecha_ingreso", "pk"), POR_PAGINA_VERIFICACION
+    ).get_page(request.GET.get("pagina"))
+    parametros = request.GET.copy()
+    parametros.pop("pagina", None)
+
     return render(request, "actividades/verificacion_lista.html", {
-        "registros": registros.order_by("fecha_actividad", "fecha_ingreso")[:300],
+        "registros": pagina.object_list,
+        "pagina": pagina,
+        "parametros": parametros.urlencode(),
         "estado": estado,
         "estados": RegistroActividad.ESTADOS_VERIFICACION,
         "conteo": [

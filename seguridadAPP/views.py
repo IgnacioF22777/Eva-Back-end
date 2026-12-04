@@ -20,7 +20,7 @@ from django.views.decorators.http import require_POST
 
 from delegacionesAPP.models import Delegacion, Servicio
 from sgr_maestrosAPP.models import CatalogoActividad, Meta, Periodo
-from tubo_gestionAPP.ambito import compromisos_visibles
+from tubo_gestionAPP.ambito import compromisos_visibles, delegacion_id_de, es_global
 from tubo_gestionAPP.models import Compromiso
 from tubo_gestionAPP.validadores import (
     desactivar_cargo,
@@ -242,6 +242,16 @@ def usuario_lista(request):
         "last_name",
         "first_name",
     )
+
+    # Ámbito por delegación: el Administrador ve a todos los usuarios; el
+    # Supervisor, solo a los funcionarios de su delegación (misma regla que
+    # el resto de los módulos).
+    if not es_global(request.user):
+        propia = delegacion_id_de(request.user)
+        if propia is None:
+            usuarios = usuarios.none()
+        else:
+            usuarios = usuarios.filter(perfil__delegacion_id=propia, is_superuser=False)
 
     busqueda = request.GET.get("q", "").strip()
     rol = request.GET.get("rol", "")

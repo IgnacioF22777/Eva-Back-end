@@ -95,7 +95,7 @@
     <div class="card-body p-0">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
-                <caption class="px-3">Registros de la delegación por verificar (máximo 300 por página).</caption>
+                <caption class="px-3">Registros de la delegación por verificar: {{ pagina.paginator.count }} en total, 100 por página.</caption>
                 <thead class="table-dark">
                     <tr>
                         <th>Código</th>
@@ -175,6 +175,7 @@
             </table>
         </div>
     </div>
+    {% include "comunidad/_paginacion.html" %}
 </div>
 
 {% endblock %}

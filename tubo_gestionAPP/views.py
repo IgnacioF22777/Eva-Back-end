@@ -14,6 +14,7 @@ from .ambito import (
     delegacion_id_de,
     es_global,
     verificar_acceso_compromiso,
+    verificar_edicion_compromiso,
 )
 from .forms import (
     AsignacionCompromisoForm,
@@ -150,6 +151,7 @@ def compromiso_crear(request):
 @permission_required("tubo_gestionAPP.change_compromiso", raise_exception=True)
 def compromiso_editar(request, pk):
     compromiso = obtener_compromiso(request.user, pk)
+    verificar_edicion_compromiso(request.user, compromiso)
 
     if request.method == "POST":
         form = CompromisoForm(request.POST, instance=compromiso)
@@ -183,6 +185,7 @@ def compromiso_editar(request, pk):
 @require_POST
 def compromiso_cambiar_estado(request, pk):
     compromiso = obtener_compromiso(request.user, pk, Compromiso.objects.all())
+    verificar_edicion_compromiso(request.user, compromiso)
 
     compromiso.activo = not compromiso.activo
     compromiso.save(update_fields=["activo"])
