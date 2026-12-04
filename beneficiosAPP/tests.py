@@ -316,3 +316,38 @@ class PruebasPantallas(Base):
         respuesta = self.client.get(reverse("beneficios:nino_lista"))
         self.assertEqual(respuesta.status_code, 302)
         self.assertIn(reverse("seguridad:login"), respuesta["Location"])
+
+
+class PruebasAdministradorInscribe(Base):
+    """Defecto: el Administrador sin delegación recibía 403 al inscribir niños."""
+
+    def test_CP_REG_021_admin_sin_delegacion_inscribe_eligiendo_delegacion(self):
+        """CP-REG-021: el Administrador elige la delegación y la inscripción queda en ella."""
+        self.client.force_login(self.admin)
+        respuesta = self.client.get(reverse("beneficios:nino_crear"))
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertIn("delegacion", respuesta.context["form"].fields)
+
+        respuesta = self.client.post(
+            reverse("beneficios:nino_crear"), self.datos(delegacion=self.pampa.pk)
+        )
+        self.assertEqual(respuesta.status_code, 302)
+        nino = NinoInscrito.objects.get(rut=self.rut_nino)
+        self.assertEqual(nino.delegacion, self.pampa)
+        self.assertEqual(nino.registrado_por, self.admin)
+
+    def test_CP_REG_022_admin_debe_elegir_delegacion(self):
+        """CP-REG-022: sin delegación elegida el formulario no se guarda."""
+        self.client.force_login(self.admin)
+        respuesta = self.client.post(reverse("beneficios:nino_crear"), self.datos())
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertFalse(NinoInscrito.objects.exists())
+
+    def test_CP_REG_023_administrativo_sigue_inscribiendo_en_la_suya(self):
+        """CP-REG-023: el Administrativo no elige delegación; aunque la envíe se usa la suya."""
+        self.client.force_login(self.maria)
+        respuesta = self.client.get(reverse("beneficios:nino_crear"))
+        self.assertNotIn("delegacion", respuesta.context["form"].fields)
+
+        self.client.post(reverse("beneficios:nino_crear"), self.datos(delegacion=self.pampa.pk))
+        self.assertEqual(NinoInscrito.objects.get(rut=self.rut_nino).delegacion, self.centro)

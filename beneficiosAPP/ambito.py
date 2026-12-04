@@ -30,8 +30,20 @@ def ninos_visibles(usuario, queryset):
     return queryset.filter(delegacion_id=delegacion_id)
 
 
-def verificar_puede_inscribir(usuario):
-    """Devuelve la delegación con que se inscribe (la del usuario)."""
+def verificar_puede_inscribir(usuario, delegacion_elegida=None):
+    """
+    Devuelve la delegación con que se inscribe.
+
+    - Supervisor y Administrativo: siempre la suya (si no tienen, 403).
+    - Administrador: la que elige en el formulario, porque tiene alcance
+      sobre todas las delegaciones y puede no tener una asignada (antes
+      recibía 403 al inscribir si su perfil no tenía delegación).
+    """
+    if es_global(usuario):
+        if delegacion_elegida is not None:
+            return delegacion_elegida.pk
+        return delegacion_id_de(usuario)
+
     delegacion_id = delegacion_id_de(usuario)
     if delegacion_id is None:
         raise PermissionDenied(SIN_DELEGACION)
