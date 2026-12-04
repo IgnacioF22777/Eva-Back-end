@@ -24,10 +24,12 @@ Gestión de Períodos de Evaluación
         {% url 'sgr_maestros:exportar_periodos_excel' as url_excel %}
         {% include '_botones_exportar.html' %}
 
+        {% if perms.sgr_maestrosAPP.add_periodo %}
         <a href="{% url 'sgr_maestros:periodo_crear' %}"
            class="btn btn-primary">
             + Nuevo Período
         </a>
+        {% endif %}
     </div>
 </div>
 
@@ -184,7 +186,7 @@ Gestión de Períodos de Evaluación
                                     Edición bloqueada
                                 </button>
 
-                            {% else %}
+                            {% elif perms.sgr_maestrosAPP.change_periodo %}
 
                                 <a href="{% url 'sgr_maestros:periodo_editar' periodo.pk %}"
                                    class="btn btn-warning btn-sm">

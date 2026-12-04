@@ -224,6 +224,11 @@ Tubo de Gestión
                                     Historial
                                 </a>
 
+                                {% comment %}
+                                Un compromiso sin delegación solo lo edita o da de baja el
+                                Administrador; el Supervisor solo puede asignarlo (T1).
+                                {% endcomment %}
+                                {% if compromiso.delegacion_id or perfil_actual == "Administrador" %}
                                 {% if perms.tubo_gestionAPP.change_compromiso %}
                                     <a href="{% url 'compromiso_editar' compromiso.pk %}"
                                        class="btn btn-warning btn-sm">
@@ -249,6 +254,7 @@ Tubo de Gestión
                                             </button>
                                         {% endif %}
                                     </form>
+                                {% endif %}
                                 {% endif %}
                             </div>
                         </td>

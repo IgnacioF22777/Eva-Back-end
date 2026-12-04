@@ -115,17 +115,15 @@ Panel Administrativo
             <div class="col-12">
                 <div class="card border-0 shadow-sm">
                     <div class="card-body d-flex flex-wrap gap-2">
-                        <a href="{% url 'compromiso_lista' %}"
+                        <a href="{% url 'actividades:crear' %}"
                            class="btn btn-primary">
-                            Ver mis compromisos
+                            Registrar actividad del día
                         </a>
 
-                        {% if perms.tubo_gestionAPP.add_registroavance %}
-                            <a href="{% url 'compromiso_lista' %}"
-                               class="btn btn-success">
-                                Registrar avance de compromisos
-                            </a>
-                        {% endif %}
+                        <a href="{% url 'compromiso_lista' %}"
+                           class="btn btn-success">
+                            {% if perms.tubo_gestionAPP.add_registroavance %}Ver compromisos y registrar avance{% else %}Ver compromisos{% endif %}
+                        </a>
 
                         <a href="{% url 'delegacion_lista' %}"
                            class="btn btn-outline-primary">

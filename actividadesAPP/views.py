@@ -8,6 +8,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.core.exceptions import ObjectDoesNotExist, PermissionDenied, ValidationError
+from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -54,6 +55,9 @@ def filtrar_registros(request):
     return registros, situacion
 
 
+ACTIVIDADES_POR_PAGINA = 50
+
+
 @login_required
 @permission_required("actividadesAPP.view_registroactividad", raise_exception=True)
 def actividad_lista(request):
@@ -69,11 +73,17 @@ def actividad_lista(request):
     ).count()
     maximo_diario = getattr(settings, "MAX_INGRESOS_DIARIOS", 7)
 
+    pagina = Paginator(registros, ACTIVIDADES_POR_PAGINA).get_page(request.GET.get("pagina"))
+    parametros = request.GET.copy()
+    parametros.pop("pagina", None)
+
     return render(
         request,
         "actividades/actividad_lista.html",
         {
-            "registros": registros,
+            "registros": pagina.object_list,
+            "pagina": pagina,
+            "parametros": parametros.urlencode(),
             "situacion": situacion,
             "usados_hoy": usados_hoy,
             "maximo_diario": maximo_diario,

@@ -286,6 +286,7 @@
                 <span class="sgr-usuario-datos">
                     <span class="sgr-usuario-nombre" title="{{ user.get_full_name|default:user.username }}">{{ user.get_full_name|default:user.username }}</span>
                     {% if perfil_etiqueta %}<span class="sgr-usuario-perfil">Perfil: {{ perfil_etiqueta }}</span>{% endif %}
+                    <a class="sgr-usuario-clave" href="{% url 'seguridad:cambiar_password' %}">Cambiar contraseña</a>
                 </span>
                 <!-- Cerrar sesión mediante POST con CSRF -->
                 <form method="POST" action="{% url 'seguridad:logout' %}">

@@ -126,6 +126,26 @@ Requiere haber ejecutado antes `import_data`, `cargar_cargos_metas` y
 `createsuperuser`; si falta alguno, el comando lo indica sin crear nada. La
 clave se escribe en la consola y no queda en el repositorio.
 
+Datos de demostración de comunidad, metas individuales y regalos
+(territorios, vecinos, socios y directiva de una junta de vecinos por
+delegación, hitos con responsable, metas asignadas a una funcionaria y una
+campaña de Navidad con niños inscritos). Va **después** de
+`cargar_datos_demo` e `importar_organizaciones`, porque usa sus
+funcionarios y juntas de vecinos. Se puede repetir sin duplicar:
+
+```bash
+python manage.py cargar_datos_comunidad
+```
+
+Limpieza de registros de prueba (por ejemplo, una delegación «string»
+creada desde Swagger o un cargo «prueba»). Hace baja lógica: no borra nada
+y todo se puede reactivar desde las pantallas de mantención:
+
+```bash
+python manage.py limpiar_datos_prueba --dry-run   # muestra lo que haría
+python manage.py limpiar_datos_prueba
+```
+
 ### A7. Ejecutar y probar
 
 ```bash

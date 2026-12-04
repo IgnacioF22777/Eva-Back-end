@@ -81,6 +81,24 @@ def verificar_acceso_compromiso(usuario, compromiso):
         raise PermissionDenied(FUERA_DE_AMBITO)
 
 
+SOLO_ADMIN_SIN_DELEGACION = (
+    "Un compromiso sin delegación solo lo modifica el Administrador. "
+    "Asígnelo primero a una delegación."
+)
+
+
+def verificar_edicion_compromiso(usuario, compromiso):
+    """
+    Editar o dar de baja un compromiso exige que esté dentro del ámbito
+    del usuario. Los compromisos sin delegación los ve el Supervisor solo
+    para asignarlos (T1): editarlos o darlos de baja es del Administrador.
+    """
+    verificar_acceso_compromiso(usuario, compromiso)
+
+    if compromiso.delegacion_id is None and not es_global(usuario):
+        raise PermissionDenied(SOLO_ADMIN_SIN_DELEGACION)
+
+
 def verificar_delegacion_destino(usuario, delegacion_id):
     """Un usuario sin visión global solo asigna a su propia delegación."""
     if es_global(usuario):

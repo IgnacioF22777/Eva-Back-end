@@ -339,6 +339,10 @@ details.sgr-grupo > summary:focus-visible { outline: 2px solid var(--sgr-rojo); 
     display: inline-flex; align-items: center; justify-content: center;
 }
 .sgr-salir:hover { background: #fff; color: var(--sgr-rojo); }
+.sgr-usuario-clave {
+    display: block; font-size: 12px; color: var(--sgr-rojo-oscuro); text-decoration: underline;
+}
+.sgr-usuario-clave:hover, .sgr-usuario-clave:focus-visible { color: var(--sgr-rojo); }
 
 /* Barra superior en el celular */
 .sgr-barra-movil {
