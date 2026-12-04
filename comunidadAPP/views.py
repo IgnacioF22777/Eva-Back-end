@@ -66,7 +66,7 @@ def filtro_delegacion(request, queryset):
     """Solo el Administrador filtra por delegación desde la URL."""
     if es_global(request.user):
         delegacion = request.GET.get("delegacion", "")
-        delegaciones = Delegacion.objects.order_by("nombre")
+        delegaciones = Delegacion.objects.filter(activo=True).order_by("nombre")
         if delegacion.isdigit():
             queryset = queryset.filter(delegacion_id=int(delegacion))
         else:

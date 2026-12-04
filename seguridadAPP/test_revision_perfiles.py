@@ -18,6 +18,8 @@ CP-REV-008  limpiar_datos_prueba da de baja (sin borrar) la delegación
 CP-REV-009  cargar_datos_comunidad llena territorios, vecinos, socios y
             directiva, hitos, metas por funcionario y regalos, y es
             idempotente.
+CP-REV-010  Los filtros por delegación (territorios, vecinos, hitos y
+            organizaciones) no ofrecen delegaciones dadas de baja.
 """
 
 import shutil
@@ -345,3 +347,28 @@ class PruebasDatosComunidad(TestCase):
         self.assertEqual(sum(a.ponderacion for a in asignaciones), 100)
         for asignacion in asignaciones:
             self.assertLessEqual(asignacion.cantidad_exigida, asignacion.meta.valor_objetivo)
+
+
+# ============================================================
+# CP-REV-010: FILTROS SIN DELEGACIONES DADAS DE BAJA
+# ============================================================
+
+class PruebasFiltroDelegacionesVigentes(BaseRevision):
+
+    def test_filtros_solo_ofrecen_delegaciones_vigentes(self):
+        baja = crear_delegacion("string")
+        baja.activo = False
+        baja.save()
+        self.client.force_login(self.admin)
+        for nombre_url in (
+            "comunidad:territorio_lista",
+            "comunidad:vecino_lista",
+            "comunidad:hito_lista",
+            "organizaciones:organizacion_lista",
+        ):
+            with self.subTest(url=nombre_url):
+                respuesta = self.client.get(reverse(nombre_url))
+                self.assertEqual(respuesta.status_code, 200)
+                delegaciones = list(respuesta.context["delegaciones"])
+                self.assertIn(self.centro, delegaciones)
+                self.assertNotIn(baja, delegaciones)
