@@ -198,7 +198,7 @@ class PruebasMaestros(TestCase):
 
     def test_detalle_baja_logica_conserva_el_registro(self):
         detalle = self.crear_detalle()
-        self.client.force_login(self.supervisor)
+        self.client.force_login(self.admin)
 
         respuesta = self.client.post(
             reverse(
@@ -218,7 +218,7 @@ class PruebasMaestros(TestCase):
 
     def test_detalle_reactivacion(self):
         detalle = self.crear_detalle(activo=False)
-        self.client.force_login(self.supervisor)
+        self.client.force_login(self.admin)
 
         self.client.post(
             reverse(
@@ -243,7 +243,7 @@ class PruebasMaestros(TestCase):
             fecha_inicio=date(2025, 1, 1),
             fecha_fin=date(2025, 6, 30),
         )
-        self.client.force_login(self.supervisor)
+        self.client.force_login(self.admin)
 
         respuesta = self.client.post(
             reverse(
@@ -259,7 +259,7 @@ class PruebasMaestros(TestCase):
 
     def test_no_duplica_detalle_activo(self):
         self.crear_detalle()
-        self.client.force_login(self.supervisor)
+        self.client.force_login(self.admin)
 
         respuesta = self.client.post(
             reverse("sgr_maestros:detalle_periodo_crear"),
@@ -287,7 +287,7 @@ class PruebasMaestros(TestCase):
 
     def test_crear_reactiva_detalle_inactivo(self):
         inactivo = self.crear_detalle(activo=False)
-        self.client.force_login(self.supervisor)
+        self.client.force_login(self.admin)
 
         respuesta = self.client.post(
             reverse("sgr_maestros:detalle_periodo_crear"),
