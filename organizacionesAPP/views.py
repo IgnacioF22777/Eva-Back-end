@@ -57,7 +57,7 @@ def organizacion_lista(request):
 
     if vision_global:
         delegacion = request.GET.get("delegacion", "")
-        delegaciones = Delegacion.objects.order_by("nombre")
+        delegaciones = Delegacion.objects.filter(activo=True).order_by("nombre")
     else:
         propia = delegacion_id_de(request.user)
         # Sin delegación asignada no se ve ninguna organización.
