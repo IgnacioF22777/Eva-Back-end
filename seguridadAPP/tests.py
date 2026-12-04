@@ -592,11 +592,12 @@ class PruebasPerfilesYPaneles(TestCase):
         respuesta = self.client.get(reverse("sgr_maestros:catalogo_crear"))
         self.assertEqual(respuesta.status_code, 403)
 
-    def test_supervisor_puede_crear_actividad(self):
+    def test_supervisor_no_modifica_el_catalogo(self):
+        """El catálogo es común a todas las delegaciones: solo el Administrador."""
         self.client.force_login(self.supervisor)
 
         respuesta = self.client.get(reverse("sgr_maestros:catalogo_crear"))
-        self.assertEqual(respuesta.status_code, 200)
+        self.assertEqual(respuesta.status_code, 403)
 
 
 class PruebasRecuperacionPassword(TestCase):

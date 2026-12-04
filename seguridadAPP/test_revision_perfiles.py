@@ -160,10 +160,43 @@ class PruebasBotonesSegunPerfil(BaseRevision):
         contenido = self.client.get(reverse("sgr_maestros:periodo_lista")).content.decode()
         self.assertNotIn(reverse("sgr_maestros:periodo_crear"), contenido)
 
-    def test_supervisor_ve_crear_periodo(self):
+    def test_supervisor_no_ve_crear_periodo(self):
         self.client.force_login(self.supervisora)
         contenido = self.client.get(reverse("sgr_maestros:periodo_lista")).content.decode()
+        self.assertNotIn(reverse("sgr_maestros:periodo_crear"), contenido)
+
+    def test_administrador_ve_crear_periodo(self):
+        self.client.force_login(self.admin)
+        contenido = self.client.get(reverse("sgr_maestros:periodo_lista")).content.decode()
         self.assertIn(reverse("sgr_maestros:periodo_crear"), contenido)
+
+
+class PruebasMaestrosSoloAdministrador(BaseRevision):
+    """CP-REV-011: catálogo, períodos y metas son comunes; el Supervisor solo consulta."""
+
+    def test_supervisor_no_crea_ni_edita_maestros(self):
+        self.client.force_login(self.supervisora)
+        for nombre in ("catalogo_crear", "periodo_crear", "detalle_periodo_crear", "meta_crear"):
+            with self.subTest(vista=nombre):
+                respuesta = self.client.get(reverse(f"sgr_maestros:{nombre}"))
+                self.assertEqual(respuesta.status_code, 403)
+
+    def test_supervisor_consulta_maestros(self):
+        self.client.force_login(self.supervisora)
+        for nombre in ("catalogo_lista", "periodo_lista", "meta_lista"):
+            with self.subTest(vista=nombre):
+                self.assertEqual(self.client.get(reverse(f"sgr_maestros:{nombre}")).status_code, 200)
+
+    def test_sincronizar_roles_retira_permisos_antiguos(self):
+        """En el servidor el grupo ya tenía los permisos: la sincronización los quita."""
+        from django.contrib.auth.models import Group, Permission
+        from seguridadAPP.roles import sincronizar_roles
+
+        grupo = Group.objects.get(name="Supervisor")
+        grupo.permissions.add(Permission.objects.get(
+            content_type__app_label="sgr_maestrosAPP", codename="change_meta"))
+        sincronizar_roles()
+        self.assertFalse(grupo.permissions.filter(codename="change_meta").exists())
 
     def test_menu_muestra_cambiar_contrasena(self):
         for usuario in (self.ana, self.supervisora, self.admin):

@@ -109,18 +109,9 @@ ROLES = {
         "tubo_gestionAPP.change_registroavance",
         "tubo_gestionAPP.delete_registroavance",
 
-        "sgr_maestrosAPP.add_catalogoactividad",
-        "sgr_maestrosAPP.change_catalogoactividad",
-
-        "sgr_maestrosAPP.add_periodo",
-        "sgr_maestrosAPP.change_periodo",
-
-        "sgr_maestrosAPP.add_detalleperiodo",
-        "sgr_maestrosAPP.change_detalleperiodo",
-        "sgr_maestrosAPP.delete_detalleperiodo",
-
-        "sgr_maestrosAPP.add_meta",
-        "sgr_maestrosAPP.change_meta",
+        # Catálogo, períodos y metas son comunes a todas las delegaciones:
+        # solo los configura el Administrador (CU-D01 a CU-D03, CU-E3-09).
+        # El Supervisor los consulta y asigna metas a su equipo.
 
         # EVA 3: el delegado asigna metas a los funcionarios de su
         # delegación (cantidad exigida y ponderación individual).
@@ -223,6 +214,17 @@ PERMISOS_RETIRADOS = {
         "delegacionesAPP.add_delegacion",
         "delegacionesAPP.change_delegacion",
         "delegacionesAPP.delete_delegacion",
+        # Mismo caso con los datos comunes a todas las delegaciones: un
+        # delegado podía cambiar metas, períodos o el catálogo de todos.
+        "sgr_maestrosAPP.add_catalogoactividad",
+        "sgr_maestrosAPP.change_catalogoactividad",
+        "sgr_maestrosAPP.add_periodo",
+        "sgr_maestrosAPP.change_periodo",
+        "sgr_maestrosAPP.add_detalleperiodo",
+        "sgr_maestrosAPP.change_detalleperiodo",
+        "sgr_maestrosAPP.delete_detalleperiodo",
+        "sgr_maestrosAPP.add_meta",
+        "sgr_maestrosAPP.change_meta",
     ],
 }
 
