@@ -249,3 +249,16 @@ class PruebasTuboCartas(BaseCartas):
         respuesta = self.client.get(reverse("oficina_partes:carta_lista"))
         self.assertEqual(respuesta.status_code, 302)
         self.assertIn(reverse("seguridad:login"), respuesta["Location"])
+
+
+class PruebasCartaSinRegistrador(BaseCartas):
+    """Revisión 4-12: cartas cargadas por comando no tienen «registrada_por»."""
+
+    def test_CP_REV_019_editar_carta_sin_registrador_no_da_error_500(self):
+        """CP-REV-019: antes la plantilla lanzaba VariableDoesNotExist (500)."""
+        carta = self.carta(registrada_por=None)
+        for usuario in (self.admin, self.supervisor):
+            self.client.force_login(usuario)
+            respuesta = self.client.get(reverse("oficina_partes:carta_editar", args=[carta.pk]))
+            self.assertEqual(respuesta.status_code, 200)
+            self.assertContains(respuesta, "—")

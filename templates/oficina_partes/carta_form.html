@@ -21,7 +21,7 @@
                 {% if carta %}
                     <div class="alert alert-light small">
                         Registrada por
-                        <strong>{{ carta.registrada_por.get_full_name|default:carta.registrada_por.username|default:"—" }}</strong>
+                        <strong>{% if carta.registrada_por %}{{ carta.registrada_por.get_full_name|default:carta.registrada_por.username }}{% else %}—{% endif %}</strong>
                         · {{ carta.dias_abierta }} día{{ carta.dias_abierta|pluralize }} desde la recepción
                         {% if carta.fecha_cierre %}· cerrada el {{ carta.fecha_cierre|date:"d-m-Y" }}{% endif %}
                         {% if carta.atrasada %}<span class="badge bg-danger ms-1">Atrasada</span>{% endif %}

@@ -869,6 +869,32 @@ def panel_supervisor(request):
     )
 
 
+def avisos_del_funcionario(usuario):
+    """
+    Lo que le asignaron al funcionario y debe atender: hitos a su cargo,
+    actividades que le devolvieron para corregir y actividades que su
+    Supervisor o el Administrador cargaron a su nombre y siguen pendientes.
+    """
+    from actividadesAPP.models import RegistroActividad
+    from comunidadAPP.models import Hito
+
+    hitos = Hito.objects.filter(
+        responsable=usuario, activo=True, estado__in=[Hito.PENDIENTE, Hito.EN_CURSO]
+    )
+    propias = RegistroActividad.objects.filter(funcionario__usuario=usuario, activo=True)
+    return {
+        "hitos_a_cargo": hitos.count(),
+        "proximos_hitos": hitos.select_related("delegacion").order_by("fecha_programada")[:3],
+        "actividades_por_corregir": propias.filter(
+            estado_verificacion__in=[RegistroActividad.RECHAZADA, RegistroActividad.ANTECEDENTES]
+        ).count(),
+        "actividades_cargadas_por_otros": propias.filter(
+            estado_verificacion=RegistroActividad.PENDIENTE,
+            registrado_por__isnull=False,
+        ).exclude(registrado_por=usuario).count(),
+    }
+
+
 @perfil_requerido(ADMINISTRATIVO)
 def panel_administrativo(request):
     contexto = datos_personales(request.user)
@@ -878,6 +904,7 @@ def panel_administrativo(request):
         request.user, Compromiso.objects.filter(activo=True)
     )
 
+    contexto.update(avisos_del_funcionario(request.user))
     contexto.update({
         "compromisos": resumen_compromisos(compromisos),
         "actividades": CatalogoActividad.objects.filter(

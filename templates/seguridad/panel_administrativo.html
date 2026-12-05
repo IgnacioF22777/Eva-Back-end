@@ -28,6 +28,41 @@ Panel Administrativo
     </div>
 {% endif %}
 
+{% if hitos_a_cargo or actividades_por_corregir or actividades_cargadas_por_otros %}
+    <div class="card border-0 shadow-sm mb-4" aria-labelledby="titulo-asignado">
+        <div class="card-header bg-warning-subtle">
+            <h5 class="mb-0" id="titulo-asignado">Asignado a usted</h5>
+        </div>
+        <ul class="list-group list-group-flush">
+            {% if hitos_a_cargo %}
+                <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <span>
+                        Tiene <strong>{{ hitos_a_cargo }}</strong> hito{{ hitos_a_cargo|pluralize }} pendiente{{ hitos_a_cargo|pluralize }} a su cargo
+                        {% if proximos_hitos %}
+                            <span class="small text-muted d-block">
+                                Próximo: {{ proximos_hitos.0.nombre }} ({{ proximos_hitos.0.fecha_programada|date:"d/m/Y" }})
+                            </span>
+                        {% endif %}
+                    </span>
+                    <a class="btn btn-sm btn-outline-primary" href="{% url 'comunidad:hito_lista' %}?responsable=yo">Ver mis hitos</a>
+                </li>
+            {% endif %}
+            {% if actividades_cargadas_por_otros %}
+                <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <span>Su Supervisor cargó <strong>{{ actividades_cargadas_por_otros }}</strong> actividad{{ actividades_cargadas_por_otros|pluralize:"es" }} a su nombre (pendiente{{ actividades_cargadas_por_otros|pluralize }} de verificación)</span>
+                    <a class="btn btn-sm btn-outline-primary" href="{% url 'actividades:lista' %}">Ver mis actividades</a>
+                </li>
+            {% endif %}
+            {% if actividades_por_corregir %}
+                <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <span><strong>{{ actividades_por_corregir }}</strong> actividad{{ actividades_por_corregir|pluralize:"es" }} rechazada{{ actividades_por_corregir|pluralize }} o con antecedentes pedidos: corríjala{{ actividades_por_corregir|pluralize:"s" }} para que vuelva{{ actividades_por_corregir|pluralize:"n" }} a revisión</span>
+                    <a class="btn btn-sm btn-outline-primary" href="{% url 'actividades:lista' %}">Corregir</a>
+                </li>
+            {% endif %}
+        </ul>
+    </div>
+{% endif %}
+
 <div class="row g-4">
 
     <!-- DATOS DEL FUNCIONARIO -->

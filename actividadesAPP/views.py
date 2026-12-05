@@ -10,10 +10,12 @@ from django.contrib.auth.decorators import login_required, permission_required
 from django.core.exceptions import ObjectDoesNotExist, PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from config import exportar
+from seguridadAPP.perfiles import ADMINISTRADOR, SUPERVISOR, perfil_de
 
 from .forms import RegistroActividadForm
 from .models import RegistroActividad, ZONA_CHILE, rango_dia_chile
@@ -43,7 +45,9 @@ def agregar_error_guardado(formulario, error):
 
 def filtrar_registros(request):
     """Filtro de situación del listado (también lo usa la exportación)."""
-    registros = registros_propios(request.user).select_related("actividad", "verificado_por")
+    registros = registros_propios(request.user).select_related(
+        "actividad", "verificado_por", "registrado_por"
+    )
 
     situacion = request.GET.get("situacion", "activos")
     if situacion == "inactivos":
@@ -95,10 +99,25 @@ def actividad_lista(request):
 @login_required
 @permission_required("actividadesAPP.add_registroactividad", raise_exception=True)
 def actividad_crear(request):
-    """Registra una gestión; R1–R5 se recalculan en el modelo."""
-    funcionario = obtener_funcionario(request.user)
+    """
+    Registra una gestión; R1–R5 se recalculan en el modelo.
+
+    El Administrativo siempre registra a su nombre. El Supervisor puede
+    registrar a nombre de un funcionario de su delegación y el
+    Administrador a nombre de cualquier funcionario: el formulario solo
+    ofrece funcionarios de su ámbito y el servidor rechaza cualquier otro.
+    """
+    perfil = perfil_de(request.user)
+    if perfil in (ADMINISTRADOR, SUPERVISOR):
+        # El Administrador puede no tener ficha de funcionario propia.
+        funcionario = getattr(request.user, "perfil", None)
+    else:
+        funcionario = obtener_funcionario(request.user)
+
     if request.method == "POST":
-        formulario = RegistroActividadForm(request.POST, request.FILES, funcionario=funcionario)
+        formulario = RegistroActividadForm(
+            request.POST, request.FILES, funcionario=funcionario, usuario=request.user
+        )
         if formulario.is_valid():
             try:
                 registro = formulario.save()
@@ -107,17 +126,30 @@ def actividad_crear(request):
                 # incluso si alguien envió dos formularios simultáneamente.
                 agregar_error_guardado(formulario, error)
             else:
+                para_otro = registro.funcionario.usuario_id != request.user.pk
+                destino = (
+                    f" a nombre de {registro.funcionario.usuario.get_full_name() or registro.funcionario.usuario.username}"
+                    if para_otro else ""
+                )
                 if registro.puntua:
-                    messages.success(request, "Actividad registrada y válida para puntaje.")
+                    messages.success(
+                        request, f"Actividad {registro.codigo} registrada{destino} y válida para puntaje."
+                    )
                 else:
                     messages.warning(
                         request,
-                        "Actividad guardada sin puntaje: "
+                        f"Actividad {registro.codigo} guardada{destino} sin puntaje: "
                         f"{registro.motivo_sin_puntaje}.",
+                    )
+                if para_otro:
+                    # No es un registro propio: se ve en el tubo/verificación
+                    # de la delegación, no en «Mis actividades» de quien la cargó.
+                    return redirect(
+                        f"{reverse('actividades:verificacion')}?estado=TODOS&q={registro.codigo}"
                     )
                 return redirect("actividades:lista")
     else:
-        formulario = RegistroActividadForm(funcionario=funcionario)
+        formulario = RegistroActividadForm(funcionario=funcionario, usuario=request.user)
 
     return render(
         request,

@@ -50,6 +50,7 @@ def registros_de_delegacion(usuario):
         "funcionario__delegacion",
         "actividad",
         "verificado_por",
+        "registrado_por",
     )
     if es_global(usuario):
         return registros
@@ -65,6 +66,9 @@ def puede_verificar(usuario, registro):
     if not usuario.has_perm("actividadesAPP.verificar_registroactividad"):
         return False
     if registro.funcionario.usuario_id == usuario.pk:
+        return False
+    # Quien cargó el registro a nombre de otro tampoco lo verifica.
+    if registro.registrado_por_id == usuario.pk:
         return False
     if es_global(usuario):
         return True
