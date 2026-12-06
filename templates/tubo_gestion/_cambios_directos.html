@@ -1,0 +1,139 @@
+{% if puede_ver_auditoria %}
+
+<div class="card border-0 shadow-sm mb-4">
+
+    <div class="card-header bg-white border-bottom">
+        <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+                Historial de modificaciones del compromiso
+            </h5>
+
+            <span class="badge bg-secondary">
+                {{ cambios_directos|length }} modificaciones
+            </span>
+        </div>
+    </div>
+
+    <div class="card-body">
+
+        <p class="text-muted small">
+            Registro de modificaciones de la tarea, bajas lógicas
+            y reactivaciones del compromiso.
+        </p>
+
+        {% for cambio in cambios_directos %}
+
+            <div class="border rounded p-3 mb-3">
+
+                <div class="d-flex flex-wrap
+                            justify-content-between gap-2 mb-3">
+
+                    <div>
+
+                        {% if cambio.antes.activo != cambio.despues.activo %}
+
+                            {% if cambio.despues.activo %}
+                                <span class="badge bg-success">
+                                    Reactivación
+                                </span>
+                            {% else %}
+                                <span class="badge bg-danger">
+                                    Baja lógica
+                                </span>
+                            {% endif %}
+
+                        {% else %}
+
+                            <span class="badge bg-primary">
+                                Edición del compromiso
+                            </span>
+
+                        {% endif %}
+
+                        <p class="fw-semibold mt-2 mb-0">
+                            {{ cambio.usuario.get_full_name|default:cambio.usuario.username }}
+                        </p>
+
+                    </div>
+
+                    <span class="text-muted small">
+                        {{ cambio.fecha|date:"d-m-Y H:i:s" }}
+                    </span>
+
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+
+                        <div class="border rounded bg-light p-3 h-100">
+
+                            <h6 class="text-danger">
+                                Valores anteriores
+                            </h6>
+
+                            <p class="small fw-semibold mb-1">
+                                Tarea
+                            </p>
+
+                            <p class="small text-break">
+                                {{ cambio.antes.tarea|linebreaksbr }}
+                            </p>
+
+                            <p class="small fw-semibold mb-1">
+                                Estado
+                            </p>
+
+                            <p class="small mb-0">
+                                {{ cambio.antes.activo|yesno:"Activo,Inactivo,Desconocido" }}
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <div class="border rounded bg-light p-3 h-100">
+
+                            <h6 class="text-success">
+                                Valores nuevos
+                            </h6>
+
+                            <p class="small fw-semibold mb-1">
+                                Tarea
+                            </p>
+
+                            <p class="small text-break">
+                                {{ cambio.despues.tarea|linebreaksbr }}
+                            </p>
+
+                            <p class="small fw-semibold mb-1">
+                                Estado
+                            </p>
+
+                            <p class="small mb-0">
+                                {{ cambio.despues.activo|yesno:"Activo,Inactivo,Desconocido" }}
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="text-center text-muted py-4">
+                Todavía no existen modificaciones registradas.
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endif %}

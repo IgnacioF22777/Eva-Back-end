@@ -20,7 +20,7 @@ from rest_framework.response import Response
 from apiAPP.permisos import exigir_permiso, obtener_o_404
 
 from .ambito import es_global
-from .models import Compromiso, CorreccionHistorial
+from .models import CambioCompromiso, Compromiso, CorreccionHistorial
 
 
 class CorreccionHistorialSerializer(serializers.ModelSerializer):
@@ -50,6 +50,28 @@ class CorreccionHistorialSerializer(serializers.ModelSerializer):
         return usuario.get_full_name() or usuario.username
 
 
+class CambioCompromisoSerializer(serializers.ModelSerializer):
+
+    modificado_por = serializers.SerializerMethodField()
+
+    class Meta:
+        model = CambioCompromiso
+
+        fields = [
+            "id",
+            "modificado_por",
+            "fecha",
+            "antes",
+            "despues",
+        ]
+
+        read_only_fields = fields
+
+    def get_modificado_por(self, cambio) -> str:
+        usuario = cambio.usuario
+        return usuario.get_full_name() or usuario.username
+
+
 class AuditoriaCompromisoSerializer(serializers.Serializer):
 
     compromiso = serializers.IntegerField(
@@ -67,6 +89,12 @@ class AuditoriaCompromisoSerializer(serializers.Serializer):
     )
 
     correcciones = CorreccionHistorialSerializer(
+        many=True,
+        read_only=True,
+    )
+
+
+    cambios_directos = CambioCompromisoSerializer(
         many=True,
         read_only=True,
     )
@@ -128,11 +156,16 @@ def compromiso_auditoria_api(request, pk):
             or usuario.username
         )
 
+    cambios_directos = compromiso.cambios_directos.select_related(
+        "usuario"
+    ).order_by("-fecha", "-pk")
+
     datos = {
         "compromiso": compromiso.pk,
         "creado_por": autor,
         "fecha_creacion": compromiso.fecha_creacion,
         "correcciones": correcciones,
+        "cambios_directos": cambios_directos,
     }
 
     serializer = AuditoriaCompromisoSerializer(
