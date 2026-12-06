@@ -47,12 +47,20 @@ Panel Administrativo
                     <a class="btn btn-sm btn-outline-primary" href="{% url 'comunidad:hito_lista' %}?responsable=yo">Ver mis hitos</a>
                 </li>
             {% endif %}
+
             {% if actividades_cargadas_por_otros %}
                 <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
-                    <span>Su Supervisor cargó <strong>{{ actividades_cargadas_por_otros }}</strong> actividad{{ actividades_cargadas_por_otros|pluralize:"es" }} a su nombre (pendiente{{ actividades_cargadas_por_otros|pluralize }} de verificación)</span>
+                    <span>
+                        {% if actividades_cargadas_por_otros == 1 %}
+                            Se registró <strong>1</strong> actividad a su nombre (pendiente de verificación).
+                        {% else %}
+                            Se registraron <strong>{{ actividades_cargadas_por_otros }}</strong> actividades a su nombre (pendientes de verificación).
+                        {% endif %}
+                    </span>
                     <a class="btn btn-sm btn-outline-primary" href="{% url 'actividades:lista' %}">Ver mis actividades</a>
                 </li>
             {% endif %}
+
             {% if actividades_por_corregir %}
                 <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <span><strong>{{ actividades_por_corregir }}</strong> actividad{{ actividades_por_corregir|pluralize:"es" }} rechazada{{ actividades_por_corregir|pluralize }} o con antecedentes pedidos: corríjala{{ actividades_por_corregir|pluralize:"s" }} para que vuelva{{ actividades_por_corregir|pluralize:"n" }} a revisión</span>

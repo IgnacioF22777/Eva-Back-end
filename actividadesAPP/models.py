@@ -425,6 +425,8 @@ class RegistroActividad(models.Model):
                 raise ValidationError(MENSAJE_APROBADO)
             if actual.funcionario.usuario_id == usuario.pk:
                 raise ValidationError("Nadie puede verificar sus propios registros.")
+            if actual.registrado_por_id == usuario.pk:
+                raise ValidationError("Quien cargó el registro no puede verificarlo.")
 
             ahora = timezone.now()
             type(self).objects.filter(pk=self.pk).update(

@@ -151,8 +151,63 @@ class PruebasAvisosPanel(BaseSeguimiento):
         respuesta = self.client.get(panel)
         self.assertContains(respuesta, "Asignado a usted")
         self.assertContains(respuesta, "Operativo de salud en la sede")
-        self.assertContains(respuesta, "Su Supervisor cargó <strong>1</strong> actividad")
+        self.assertContains(respuesta, "Se registró <strong>1</strong> actividad")
 
         # Otro funcionario de la misma delegación no ve ese aviso.
         self.client.force_login(self.beto)
         self.assertNotContains(self.client.get(panel), "Asignado a usted")
+
+    def test_CP_JOS_003_panel_notifica_cargas_de_administrador_y_supervisor(self):
+        """
+        CP-JOS-003: el panel informa correctamente las actividades
+        cargadas por administradores y supervisores, en singular y plural.
+        """
+
+        panel = reverse("seguridad:panel_administrativo")
+
+        self.registro(
+            self.ana,
+            registrado_por=self.admin,
+        )
+
+        self.client.force_login(self.ana)
+
+        respuesta = self.client.get(panel)
+
+        self.assertEqual(respuesta.status_code, 200)
+
+        self.assertContains(
+            respuesta,
+            "Se registró <strong>1</strong> actividad",
+        )
+
+        self.assertNotContains(
+            respuesta,
+            "Su Supervisor cargó",
+        )
+
+        self.registro(
+            self.ana,
+            registrado_por=self.delegada,
+        )
+
+        respuesta = self.client.get(panel)
+
+        self.assertContains(
+            respuesta,
+            "Se registraron <strong>2</strong> actividades",
+        )
+
+        self.assertEqual(
+            respuesta.context["actividades_cargadas_por_otros"],
+            2,
+        )
+
+        self.client.force_login(self.beto)
+
+        respuesta = self.client.get(panel)
+
+        self.assertNotContains(
+            respuesta,
+            "Asignado a usted",
+        )
