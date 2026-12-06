@@ -507,3 +507,40 @@ class CorreccionHistorial(models.Model):
         if self.asignacion_id:
             return self.asignacion.compromiso
         return self.avance.compromiso
+
+
+class CambioCompromiso(models.Model):
+    """Historial de ediciones directas del compromiso."""
+
+    compromiso = models.ForeignKey(
+        Compromiso,
+        on_delete=models.SET_NULL,
+        related_name="cambios_directos",
+        null=True,
+        blank=True,
+    )
+
+    compromiso_pk = models.PositiveIntegerField(
+        db_index=True,
+        editable=False,
+    )
+
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="cambios_compromiso_realizados",
+    )
+
+    fecha = models.DateTimeField(auto_now_add=True)
+
+    antes = models.JSONField(default=dict)
+
+    despues = models.JSONField(default=dict)
+
+    class Meta:
+        ordering = ["-fecha", "-pk"]
+        verbose_name = "Cambio de compromiso"
+        verbose_name_plural = "Cambios de compromisos"
+
+    def __str__(self):
+        return f"Cambio del compromiso #{self.compromiso_pk}"

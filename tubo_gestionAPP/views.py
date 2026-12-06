@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.db.models import Count, Q
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
@@ -25,6 +26,10 @@ from .forms import (
 # pruebas de atomicidad los parchean a través de este módulo.
 from .models import AdjuntoAvance, AsignacionCompromiso, Compromiso  # noqa: F401
 from .models import CorreccionHistorial
+from .auditoria import (
+    estado_compromiso,
+    registrar_cambio_compromiso,
+)
 from .transacciones import (  # noqa: F401
     asignar_compromiso,
     eliminar_archivos,
@@ -152,15 +157,25 @@ def compromiso_crear(request):
 
 @login_required
 @permission_required("tubo_gestionAPP.change_compromiso", raise_exception=True)
+@transaction.atomic
 def compromiso_editar(request, pk):
-    compromiso = obtener_compromiso(request.user, pk)
+    queryset = None
+
+    if request.method == "POST":
+        queryset = Compromiso.objects.select_for_update()
+
+    compromiso = obtener_compromiso(request.user, pk, queryset)
     verificar_edicion_compromiso(request.user, compromiso)
 
     if request.method == "POST":
+        antes = estado_compromiso(compromiso)
         form = CompromisoForm(request.POST, instance=compromiso)
 
         if form.is_valid():
             compromiso = form.save()
+            registrar_cambio_compromiso(
+                request.user, compromiso, antes
+            )
 
             messages.success(
                 request,
@@ -186,12 +201,22 @@ def compromiso_editar(request, pk):
 @login_required
 @permission_required("tubo_gestionAPP.delete_compromiso", raise_exception=True)
 @require_POST
+@transaction.atomic
 def compromiso_cambiar_estado(request, pk):
-    compromiso = obtener_compromiso(request.user, pk, Compromiso.objects.all())
+    compromiso = obtener_compromiso(
+        request.user,
+        pk,
+        Compromiso.objects.select_for_update(),
+    )
     verificar_edicion_compromiso(request.user, compromiso)
 
+    antes = estado_compromiso(compromiso)
     compromiso.activo = not compromiso.activo
     compromiso.save(update_fields=["activo"])
+
+    registrar_cambio_compromiso(
+        request.user, compromiso, antes
+    )
 
     if compromiso.activo:
         messages.success(
