@@ -30,6 +30,7 @@ from sgr_maestrosAPP.models import Meta as MetaModelo
 from tubo_gestionAPP.ambito import (
     compromisos_visibles,
     verificar_acceso_compromiso,
+    verificar_edicion_compromiso,
 )
 from tubo_gestionAPP.models import Compromiso
 
@@ -742,6 +743,8 @@ def compromiso_detalle(request, pk):
     if request.method == "GET":
         return Response(CompromisoSerializer(compromiso).data)
 
+    verificar_edicion_compromiso(request.user, compromiso)
+
     if request.method in ("PUT", "PATCH"):
         return actualizar(request, CompromisoSerializer, compromiso)
 
@@ -763,6 +766,7 @@ def compromiso_detalle(request, pk):
 def compromiso_desactivar(request, pk):
     exigir_permiso(request, Compromiso, "delete")
     compromiso = obtener_compromiso(request, pk)
+    verificar_edicion_compromiso(request.user, compromiso)
 
     if compromiso.activo:
         compromiso.activo = False
@@ -781,6 +785,7 @@ def compromiso_desactivar(request, pk):
 def compromiso_reactivar(request, pk):
     exigir_permiso(request, Compromiso, "delete")
     compromiso = obtener_compromiso(request, pk)
+    verificar_edicion_compromiso(request.user, compromiso)
 
     if not compromiso.activo:
         compromiso.activo = True
