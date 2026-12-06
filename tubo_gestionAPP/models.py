@@ -435,3 +435,75 @@ class AdjuntoAvance(models.Model):
 
     def __str__(self):
         return self.nombre_original
+
+
+class CorreccionHistorial(models.Model):
+    """Auditoria de correcciones de las transacciones T1 y T2."""
+
+    asignacion = models.ForeignKey(
+        AsignacionCompromiso,
+        on_delete=models.PROTECT,
+        related_name="correcciones",
+        null=True,
+        blank=True,
+    )
+
+    avance = models.ForeignKey(
+        RegistroAvance,
+        on_delete=models.PROTECT,
+        related_name="correcciones",
+        null=True,
+        blank=True,
+    )
+
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="correcciones_compromiso_realizadas",
+        verbose_name="Corregido por",
+    )
+
+    fecha = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name="Fecha de correccion",
+    )
+
+    antes = models.JSONField(
+        default=dict,
+        verbose_name="Valores anteriores",
+    )
+
+    despues = models.JSONField(
+        default=dict,
+        verbose_name="Valores nuevos",
+    )
+
+    class Meta:
+        verbose_name = "Correccion de historial"
+        verbose_name_plural = "Correcciones de historial"
+        ordering = ["-fecha", "-pk"]
+
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(
+                        asignacion__isnull=False,
+                        avance__isnull=True,
+                    )
+                    | models.Q(
+                        asignacion__isnull=True,
+                        avance__isnull=False,
+                    )
+                ),
+                name="correccion_origen_unico",
+            ),
+        ]
+
+    def __str__(self):
+        return f"Correccion #{self.pk} - {self.fecha}"
+
+    @property
+    def compromiso(self):
+        if self.asignacion_id:
+            return self.asignacion.compromiso
+        return self.avance.compromiso
