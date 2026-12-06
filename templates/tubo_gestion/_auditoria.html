@@ -1,0 +1,231 @@
+{% if puede_ver_auditoria %}
+
+<!-- TRAZABILIDAD DE CREACION -->
+
+<div class="card border-0 shadow-sm mt-4 mb-4">
+
+    <div class="card-header bg-white border-bottom">
+        <h5 class="mb-0">
+            Trazabilidad de creación
+        </h5>
+    </div>
+
+    <div class="card-body">
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+
+                <p class="text-muted small text-uppercase mb-1">
+                    Creado por
+                </p>
+
+                <p class="fw-semibold mb-0">
+
+                    {% if compromiso.creado_por %}
+
+                        {{ compromiso.creado_por.get_full_name|default:compromiso.creado_por.username }}
+
+                    {% else %}
+
+                        Autor histórico no identificado
+
+                    {% endif %}
+
+                </p>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <p class="text-muted small text-uppercase mb-1">
+                    Fecha de creación
+                </p>
+
+                <p class="fw-semibold mb-0">
+
+                    {% if compromiso.fecha_creacion %}
+
+                        {{ compromiso.fecha_creacion|date:"d-m-Y H:i" }}
+
+                    {% else %}
+
+                        Fecha histórica no disponible
+
+                    {% endif %}
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- AUDITORIA DE CORRECCIONES -->
+
+<div class="card border-0 shadow-sm mb-4">
+
+    <div class="card-header bg-white border-bottom">
+
+        <div class="d-flex flex-wrap
+                    justify-content-between
+                    align-items-center gap-2">
+
+            <h5 class="mb-0">
+                Auditoría de correcciones
+            </h5>
+
+            <span class="badge bg-secondary">
+
+                {{ correcciones|length }} correcciones
+
+            </span>
+
+        </div>
+
+    </div>
+
+    <div class="card-body">
+
+        <p class="text-muted small">
+
+            Historial de modificaciones de asignaciones y avances.
+            Los valores anteriores se conservan para fines de
+            trazabilidad y control.
+
+        </p>
+
+        {% for correccion in correcciones %}
+
+            <div class="border rounded p-3 mb-3">
+
+                <div class="d-flex flex-wrap
+                            justify-content-between
+                            align-items-start gap-2 mb-3">
+
+                    <div>
+
+                        {% if correccion.asignacion_id %}
+
+                            <span class="badge bg-primary">
+                                Asignación T1
+                            </span>
+
+                            <span class="text-muted small">
+                                #{{ correccion.asignacion_id }}
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-success">
+                                Avance T2
+                            </span>
+
+                            <span class="text-muted small">
+                                #{{ correccion.avance_id }}
+                            </span>
+
+                        {% endif %}
+
+                        <p class="fw-semibold mt-2 mb-0">
+
+                            {{ correccion.usuario.get_full_name|default:correccion.usuario.username }}
+
+                        </p>
+
+                    </div>
+
+                    <span class="text-muted small">
+
+                        {{ correccion.fecha|date:"d-m-Y H:i:s" }}
+
+                    </span>
+
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+
+                        <div class="border rounded
+                                    bg-light p-3 h-100">
+
+                            <h6 class="text-danger">
+                                Valores anteriores
+                            </h6>
+
+                            {% for campo, valor in correccion.antes.items %}
+
+                                <p class="small fw-semibold
+                                          text-capitalize mb-1">
+
+                                    {{ campo }}
+
+                                </p>
+
+                                <div class="small text-break mb-3">
+
+                                    {{ valor|default:"—"|linebreaksbr }}
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <div class="border rounded
+                                    bg-light p-3 h-100">
+
+                            <h6 class="text-success">
+                                Valores corregidos
+                            </h6>
+
+                            {% for campo, valor in correccion.despues.items %}
+
+                                <p class="small fw-semibold
+                                          text-capitalize mb-1">
+
+                                    {{ campo }}
+
+                                </p>
+
+                                <div class="small text-break mb-3">
+
+                                    {{ valor|default:"—"|linebreaksbr }}
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="text-center text-muted py-4">
+
+                Todavía no existen correcciones registradas
+                en la auditoría de este compromiso.
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endif %}

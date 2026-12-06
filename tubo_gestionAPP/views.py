@@ -24,6 +24,7 @@ from .forms import (
 # AsignacionCompromiso y Compromiso se importan aquí también porque las
 # pruebas de atomicidad los parchean a través de este módulo.
 from .models import AdjuntoAvance, AsignacionCompromiso, Compromiso  # noqa: F401
+from .models import CorreccionHistorial
 from .transacciones import (  # noqa: F401
     asignar_compromiso,
     eliminar_archivos,
@@ -362,6 +363,18 @@ def compromiso_historial(request, pk):
         "usuario_registro"
     ).prefetch_related("adjuntos")
 
+    puede_ver_auditoria = es_global(request.user)
+
+    correcciones = CorreccionHistorial.objects.none()
+
+    if puede_ver_auditoria:
+        correcciones = CorreccionHistorial.objects.filter(
+            Q(asignacion__compromiso_id=compromiso.pk)
+            | Q(avance__compromiso_id=compromiso.pk)
+        ).select_related(
+            "usuario"
+        ).order_by("-fecha", "-pk")
+
     return render(
         request,
         "tubo_gestion/compromiso_historial.html",
@@ -369,6 +382,8 @@ def compromiso_historial(request, pk):
             "compromiso": compromiso,
             "asignaciones": asignaciones,
             "avances": avances,
+            "puede_ver_auditoria": puede_ver_auditoria,
+            "correcciones": correcciones,
             "asignacion_actual": asignaciones.filter(activo=True).first(),
         },
     )
