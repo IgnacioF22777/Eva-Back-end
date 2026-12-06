@@ -6,6 +6,7 @@ from django.core.validators import (
     MinValueValidator,
 )
 from django.db import models
+from django.utils import timezone
 
 from .adjuntos import ruta_adjunto, validar_archivo_adjunto
 
@@ -60,6 +61,23 @@ class Compromiso(models.Model):
     activo = models.BooleanField(
         default=True,
         verbose_name="Activo",
+    )
+
+    creado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="compromisos_creados",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        editable=False,
+        verbose_name="Creado por",
+    )
+
+    fecha_creacion = models.DateTimeField(
+        null=True,
+        blank=True,
+        editable=False,
+        verbose_name="Fecha de creacion",
     )
 
     class Meta:
@@ -127,6 +145,9 @@ class Compromiso(models.Model):
             })
 
     def save(self, *args, **kwargs):
+        if self._state.adding and self.fecha_creacion is None:
+            self.fecha_creacion = timezone.now()
+
         # El estado siempre se deriva del cumplimiento: nunca queda
         # un compromiso "verde" con 10% de avance.
         self.estado = self.calcular_estado(self.cumplimiento)

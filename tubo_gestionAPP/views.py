@@ -125,7 +125,9 @@ def compromiso_crear(request):
         form = CompromisoForm(request.POST)
 
         if form.is_valid():
-            compromiso = form.save()
+            compromiso = form.save(commit=False)
+            compromiso.creado_por = request.user
+            compromiso.save()
 
             messages.success(
                 request,
