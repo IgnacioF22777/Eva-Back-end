@@ -16,13 +16,20 @@ class AdjuntoAvanceSerializer(serializers.ModelSerializer):
         help_text="Ruta de descarga protegida (exige sesión, permiso y ámbito)."
     )
 
+    descarga_api = serializers.SerializerMethodField(
+        help_text="Ruta de descarga protegida mediante JWT o sesión."
+    )
+
     class Meta:
         model = AdjuntoAvance
-        fields = ["id", "nombre_original", "tamano", "tipo_contenido", "descarga"]
+        fields = ["id", "nombre_original", "tamano", "tipo_contenido", "descarga", "descarga_api"]
         read_only_fields = fields
 
     def get_descarga(self, adjunto) -> str:
         return reverse("adjunto_descargar", args=[adjunto.pk])
+
+    def get_descarga_api(self, adjunto) -> str:
+        return reverse("api_adjunto_descargar", args=[adjunto.pk])
 
 
 class RegistroAvanceSerializer(CamposSensiblesMixin, serializers.ModelSerializer):
