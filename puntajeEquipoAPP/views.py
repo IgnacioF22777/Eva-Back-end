@@ -23,10 +23,8 @@ def elegir_periodo(valor, hoy):
             raise Http404("El período seleccionado no es válido.")
         return periodos, get_object_or_404(Periodo, pk=int(valor))
 
-    periodo = periodos.filter(fecha_inicio__lte=hoy, fecha_fin__gte=hoy).first()
-    if periodo is None:
-        periodo = periodos.filter(fecha_inicio__lte=hoy).first()
-    return periodos, periodo
+    # El más corto de los vigentes (trimestre antes que el año).
+    return periodos, Periodo.vigente(hoy)
 
 
 def elegir_delegacion(usuario, valor):

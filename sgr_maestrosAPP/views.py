@@ -233,6 +233,38 @@ def periodo_lista(request):
     )
 
 
+
+def avisar_periodos_anidados(request, periodo):
+    """
+    Aviso informativo (no bloquea): el período queda dentro de otro más
+    amplio o lo contiene. Por defecto, paneles y matrices muestran el más
+    corto de los vigentes; el usuario puede elegir otro en el filtro.
+    """
+    contenedores = periodo.periodos_que_lo_contienen()
+    contenidos = [
+        otro for otro in Periodo.objects.filter(
+            fecha_inicio__gte=periodo.fecha_inicio,
+            fecha_fin__lte=periodo.fecha_fin,
+        ).exclude(pk=periodo.pk).order_by("fecha_inicio")
+        if not periodo._mismas_fechas(otro)
+    ]
+    if contenedores:
+        codigos = ", ".join(p.codigo for p in contenedores)
+        messages.info(
+            request,
+            f"El período {periodo.codigo} queda dentro de {codigos}. Mientras esté "
+            "vigente, los paneles y las matrices lo mostrarán por defecto "
+            "(se puede elegir el otro en el filtro de período).",
+        )
+    elif contenidos:
+        codigos = ", ".join(p.codigo for p in contenidos)
+        messages.info(
+            request,
+            f"El período {periodo.codigo} contiene a {codigos}. Mientras alguno de "
+            "ellos esté vigente, los paneles y las matrices mostrarán por defecto "
+            "ese período más corto (se puede elegir otro en el filtro de período).",
+        )
+
 @login_required
 @permission_required("sgr_maestrosAPP.add_periodo", raise_exception=True)
 def periodo_crear(request):
@@ -245,6 +277,7 @@ def periodo_crear(request):
                 request,
                 "Período registrado correctamente."
             )
+            avisar_periodos_anidados(request, form.instance)
             return redirect("sgr_maestros:periodo_lista")
     else:
         form = PeriodoForm()
@@ -283,6 +316,7 @@ def periodo_editar(request, pk):
                 request,
                 "Período actualizado correctamente."
             )
+            avisar_periodos_anidados(request, form.instance)
             return redirect("sgr_maestros:periodo_lista")
     else:
         form = PeriodoForm(instance=periodo)
