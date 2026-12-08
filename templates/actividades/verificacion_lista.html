@@ -114,7 +114,12 @@
                             {{ registro.codigo }}
                             <div class="text-muted fw-normal">{{ registro.fecha_actividad|date:"d/m/Y" }}</div>
                         </td>
-                        <td class="small">{{ registro.funcionario.usuario.get_full_name }}</td>
+                        <td class="small">
+                            {{ registro.funcionario.usuario.get_full_name }}
+                            {% if registro.registrado_por_id and registro.registrado_por_id != registro.funcionario.usuario_id %}
+                                <div class="text-muted">Cargada por {{ registro.registrado_por.get_full_name|default:registro.registrado_por.username }}</div>
+                            {% endif %}
+                        </td>
                         <td class="small">
                             <strong>{{ registro.actividad.nombre }}</strong>
                             {% if registro.detalle %}<div class="text-muted">{{ registro.detalle|truncatechars:120 }}</div>{% endif %}
@@ -148,6 +153,11 @@
                                     Aprobado el {{ registro.fecha_verificacion|date:"d/m/Y H:i" }}
                                     por {{ registro.verificado_por.get_full_name|default:registro.verificado_por.username }}.
                                     No admite cambios.
+                                </span>
+                            {% elif registro.registrado_por_id == request.user.id %}
+                                <span class="small text-muted">
+                                    Usted cargó este registro a nombre del funcionario:
+                                    lo verifica otro Supervisor o el Administrador.
                                 </span>
                             {% else %}
                             <form method="POST" action="{% url 'actividades:verificar' registro.pk %}" class="d-flex flex-column gap-1">

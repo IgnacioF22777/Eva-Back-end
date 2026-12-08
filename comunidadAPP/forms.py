@@ -142,6 +142,18 @@ class MembresiaForm(forms.ModelForm):
 # HITOS
 # ============================================================
 
+class SelectConDelegacion(forms.Select):
+    """Select que marca cada responsable con su delegación (data-delegacion)."""
+
+    def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
+        opcion = super().create_option(name, value, label, selected, index, subindex, attrs)
+        instancia = getattr(value, "instance", None)
+        delegacion_id = getattr(getattr(instancia, "perfil", None), "delegacion_id", None)
+        if delegacion_id:
+            opcion["attrs"]["data-delegacion"] = str(delegacion_id)
+        return opcion
+
+
 class HitoForm(FormularioConAmbito):
 
     class Meta:
@@ -160,7 +172,7 @@ class HitoForm(FormularioConAmbito):
             "delegacion": forms.Select(attrs={"class": "form-select"}),
             "territorio": forms.Select(attrs={"class": "form-select"}),
             "organizacion": forms.Select(attrs={"class": "form-select"}),
-            "responsable": forms.Select(attrs={"class": "form-select"}),
+            "responsable": SelectConDelegacion(attrs={"class": "form-select"}),
             "fecha_programada": forms.DateInput(format="%Y-%m-%d", attrs=FECHA),
             "estado": forms.Select(attrs={"class": "form-select"}),
             "fecha_cumplimiento": forms.DateInput(format="%Y-%m-%d", attrs=FECHA),
@@ -191,4 +203,8 @@ class HitoForm(FormularioConAmbito):
         )
         self.fields["responsable"].label_from_instance = (
             lambda u: f"{u.get_full_name() or u.username} ({u.perfil.delegacion.nombre})"
+        )
+        self.fields["responsable"].help_text = (
+            "Solo aparecen los funcionarios de la delegación elegida. "
+            "El hito le aparecerá en su panel, en «Asignado a usted»."
         )

@@ -109,6 +109,18 @@ class RegistroActividad(models.Model):
         related_name="actividades_registradas",
         verbose_name="Funcionario que registra",
     )
+    # Quién cargó el registro en el sistema. Normalmente es el mismo
+    # funcionario; si lo cargó su Supervisor o el Administrador a nombre
+    # de él, queda la trazabilidad y quien lo cargó no puede verificarlo.
+    registrado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        editable=False,
+        related_name="actividades_cargadas",
+        verbose_name="Registrado por",
+    )
     actividad = models.ForeignKey(
         "sgr_maestrosAPP.CatalogoActividad",
         on_delete=models.PROTECT,
@@ -413,6 +425,8 @@ class RegistroActividad(models.Model):
                 raise ValidationError(MENSAJE_APROBADO)
             if actual.funcionario.usuario_id == usuario.pk:
                 raise ValidationError("Nadie puede verificar sus propios registros.")
+            if actual.registrado_por_id == usuario.pk:
+                raise ValidationError("Quien cargó el registro no puede verificarlo.")
 
             ahora = timezone.now()
             type(self).objects.filter(pk=self.pk).update(

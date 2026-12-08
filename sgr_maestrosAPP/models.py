@@ -278,6 +278,66 @@ class Periodo(models.Model):
                 )
             })
 
+    # --------------------------------------------------------
+    # Solapamiento entre períodos (H-02)
+    # --------------------------------------------------------
+    # Dos períodos pueden convivir si no comparten días o si uno queda
+    # completamente DENTRO del otro (ej. un trimestre dentro del período
+    # anual). Lo que no se permite es repetir exactamente las mismas
+    # fechas ni que se crucen a medias: en esos casos el dashboard y las
+    # matrices no tendrían cómo saber cuál es el período vigente.
+
+    def _contiene(self, otro):
+        return self.fecha_inicio <= otro.fecha_inicio and otro.fecha_fin <= self.fecha_fin
+
+    def _mismas_fechas(self, otro):
+        return self.fecha_inicio == otro.fecha_inicio and self.fecha_fin == otro.fecha_fin
+
+    def conflictos_de_fechas(self):
+        """Períodos con las mismas fechas o que se cruzan a medias con este."""
+        if not (self.fecha_inicio and self.fecha_fin):
+            return []
+        candidatos = Periodo.objects.filter(
+            fecha_inicio__lte=self.fecha_fin,
+            fecha_fin__gte=self.fecha_inicio,
+        ).exclude(pk=self.pk).order_by("fecha_inicio", "codigo")
+        return [
+            otro for otro in candidatos
+            if self._mismas_fechas(otro)
+            or not (self._contiene(otro) or otro._contiene(self))
+        ]
+
+    def periodos_que_lo_contienen(self):
+        """Períodos más amplios que contienen a este (solo informativo)."""
+        if not (self.fecha_inicio and self.fecha_fin):
+            return []
+        return [
+            otro for otro in Periodo.objects.filter(
+                fecha_inicio__lte=self.fecha_inicio,
+                fecha_fin__gte=self.fecha_fin,
+            ).exclude(pk=self.pk).order_by("fecha_inicio")
+            if not self._mismas_fechas(otro)
+        ]
+
+    @classmethod
+    def vigente(cls, fecha):
+        """
+        Período que se muestra por defecto en dashboards y matrices.
+
+        Entre los que incluyen la fecha se elige el MÁS CORTO (el trimestre
+        antes que el período anual que lo contiene); si ninguno la incluye,
+        el último que ya empezó. El más corto se calcula en Python para no
+        depender de cómo resta fechas cada motor (SQLite en pruebas,
+        MariaDB en AWS).
+        """
+        en_curso = list(cls.objects.filter(fecha_inicio__lte=fecha, fecha_fin__gte=fecha))
+        if en_curso:
+            return min(
+                en_curso,
+                key=lambda p: (p.fecha_fin - p.fecha_inicio, -p.fecha_inicio.toordinal(), -p.pk),
+            )
+        return cls.objects.filter(fecha_inicio__lte=fecha).order_by("-fecha_inicio", "-pk").first()
+
     def clean(self):
         super().clean()
 
@@ -286,6 +346,28 @@ class Periodo(models.Model):
                 validar_rango_fechas(self.fecha_inicio, self.fecha_fin)
             except ValidationError as error:
                 raise ValidationError({"fecha_fin": error.messages})
+
+            conflictos = self.conflictos_de_fechas()
+            if conflictos:
+                def describir(otro):
+                    return (
+                        f"«{otro.codigo}» ({otro.fecha_inicio:%d/%m/%Y} al "
+                        f"{otro.fecha_fin:%d/%m/%Y})"
+                    )
+
+                iguales = [otro for otro in conflictos if self._mismas_fechas(otro)]
+                if iguales:
+                    detalle = f"Ya existe el período {describir(iguales[0])} con las mismas fechas."
+                else:
+                    detalle = "Las fechas se cruzan con " + (
+                        f"el período {describir(conflictos[0])}." if len(conflictos) == 1
+                        else "los períodos " + ", ".join(describir(o) for o in conflictos) + "."
+                    )
+                raise ValidationError(
+                    f"{detalle} Ajuste las fechas para que no se crucen, o para que "
+                    "un período quede completamente dentro del otro (por ejemplo, "
+                    "un trimestre dentro del período anual)."
+                )
 
 
 # ============================================================

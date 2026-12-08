@@ -168,6 +168,9 @@ Registro Diario de Actividades
                                 Ingreso:
                                 {{ registro.fecha_ingreso|date:"d/m/Y H:i" }}
                             </div>
+                            {% if registro.registrado_por_id and registro.registrado_por_id != request.user.id %}
+                                <span class="badge bg-info text-dark">Cargada por {{ registro.registrado_por.get_full_name|default:registro.registrado_por.username }}</span>
+                            {% endif %}
                         </td>
 
                         <td>

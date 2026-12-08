@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.db.models import Count, Q
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
@@ -24,6 +25,11 @@ from .forms import (
 # AsignacionCompromiso y Compromiso se importan aquí también porque las
 # pruebas de atomicidad los parchean a través de este módulo.
 from .models import AdjuntoAvance, AsignacionCompromiso, Compromiso  # noqa: F401
+from .models import CambioCompromiso, CorreccionHistorial
+from .auditoria import (
+    estado_compromiso,
+    registrar_cambio_compromiso,
+)
 from .transacciones import (  # noqa: F401
     asignar_compromiso,
     eliminar_archivos,
@@ -125,7 +131,9 @@ def compromiso_crear(request):
         form = CompromisoForm(request.POST)
 
         if form.is_valid():
-            compromiso = form.save()
+            compromiso = form.save(commit=False)
+            compromiso.creado_por = request.user
+            compromiso.save()
 
             messages.success(
                 request,
@@ -149,15 +157,25 @@ def compromiso_crear(request):
 
 @login_required
 @permission_required("tubo_gestionAPP.change_compromiso", raise_exception=True)
+@transaction.atomic
 def compromiso_editar(request, pk):
-    compromiso = obtener_compromiso(request.user, pk)
+    queryset = None
+
+    if request.method == "POST":
+        queryset = Compromiso.objects.select_for_update()
+
+    compromiso = obtener_compromiso(request.user, pk, queryset)
     verificar_edicion_compromiso(request.user, compromiso)
 
     if request.method == "POST":
+        antes = estado_compromiso(compromiso)
         form = CompromisoForm(request.POST, instance=compromiso)
 
         if form.is_valid():
             compromiso = form.save()
+            registrar_cambio_compromiso(
+                request.user, compromiso, antes
+            )
 
             messages.success(
                 request,
@@ -183,12 +201,22 @@ def compromiso_editar(request, pk):
 @login_required
 @permission_required("tubo_gestionAPP.delete_compromiso", raise_exception=True)
 @require_POST
+@transaction.atomic
 def compromiso_cambiar_estado(request, pk):
-    compromiso = obtener_compromiso(request.user, pk, Compromiso.objects.all())
+    compromiso = obtener_compromiso(
+        request.user,
+        pk,
+        Compromiso.objects.select_for_update(),
+    )
     verificar_edicion_compromiso(request.user, compromiso)
 
+    antes = estado_compromiso(compromiso)
     compromiso.activo = not compromiso.activo
     compromiso.save(update_fields=["activo"])
+
+    registrar_cambio_compromiso(
+        request.user, compromiso, antes
+    )
 
     if compromiso.activo:
         messages.success(
@@ -360,6 +388,23 @@ def compromiso_historial(request, pk):
         "usuario_registro"
     ).prefetch_related("adjuntos")
 
+    puede_ver_auditoria = es_global(request.user)
+
+    correcciones = CorreccionHistorial.objects.none()
+    cambios_directos = CambioCompromiso.objects.none()
+
+    if puede_ver_auditoria:
+        cambios_directos = compromiso.cambios_directos.select_related(
+            "usuario"
+        ).order_by("-fecha", "-pk")
+
+        correcciones = CorreccionHistorial.objects.filter(
+            Q(asignacion__compromiso_id=compromiso.pk)
+            | Q(avance__compromiso_id=compromiso.pk)
+        ).select_related(
+            "usuario"
+        ).order_by("-fecha", "-pk")
+
     return render(
         request,
         "tubo_gestion/compromiso_historial.html",
@@ -367,6 +412,9 @@ def compromiso_historial(request, pk):
             "compromiso": compromiso,
             "asignaciones": asignaciones,
             "avances": avances,
+            "puede_ver_auditoria": puede_ver_auditoria,
+            "correcciones": correcciones,
+            "cambios_directos": cambios_directos,
             "asignacion_actual": asignaciones.filter(activo=True).first(),
         },
     )

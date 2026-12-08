@@ -92,6 +92,26 @@
         tipo.addEventListener("change", actualizar);
         actualizar();
     })();
+
+    // Hitos: el responsable debe ser de la delegación elegida.
+    (function () {
+        const delegacion = document.getElementById("id_delegacion");
+        const responsable = document.getElementById("id_responsable");
+        if (!delegacion || !responsable) return;
+        function filtrar() {
+            const elegida = delegacion.value;
+            for (const opcion of responsable.options) {
+                if (!opcion.value) continue;
+                const visible = !elegida || opcion.dataset.delegacion === elegida;
+                opcion.hidden = !visible;
+                opcion.disabled = !visible;
+            }
+            const actual = responsable.options[responsable.selectedIndex];
+            if (actual && actual.disabled) responsable.value = "";
+        }
+        delegacion.addEventListener("change", filtrar);
+        filtrar();
+    })();
 </script>
 
 {% endblock %}

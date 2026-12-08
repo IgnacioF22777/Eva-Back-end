@@ -5,7 +5,13 @@ from django.utils import timezone
 from delegacionesAPP.models import Servicio
 
 from .ambito import verificar_acceso_compromiso, verificar_delegacion_destino
-from .models import AdjuntoAvance, AsignacionCompromiso, Compromiso, RegistroAvance
+from .models import (
+    AdjuntoAvance,
+    AsignacionCompromiso,
+    Compromiso,
+    CorreccionHistorial,
+    RegistroAvance,
+)
 
 
 # ============================================================
@@ -153,9 +159,25 @@ def corregir_asignacion(usuario, asignacion_id, observacion):
     """
     with transaction.atomic():
         compromiso, asignacion = _bloquear_asignacion_vigente(usuario, asignacion_id)
+        antes = {
+            "observacion": asignacion.observacion,
+        }
+
         asignacion.observacion = (observacion or "").strip()
         asignacion.full_clean()
         asignacion.save(update_fields=["observacion"])
+
+        despues = {
+            "observacion": asignacion.observacion,
+        }
+
+        if antes != despues:
+            CorreccionHistorial.objects.create(
+                asignacion=asignacion,
+                usuario=usuario,
+                antes=antes,
+                despues=despues,
+            )
 
     return asignacion, compromiso
 
@@ -335,6 +357,11 @@ def corregir_avance(usuario, avance_id, evidencia=None, observacion=None):
     with transaction.atomic():
         compromiso, avance = _bloquear_avance_vigente(usuario, avance_id)
 
+        antes = {
+            "evidencia": avance.evidencia,
+            "observacion": avance.observacion,
+        }
+
         if evidencia is not None:
             evidencia = evidencia.strip()
             if not evidencia:
@@ -346,6 +373,19 @@ def corregir_avance(usuario, avance_id, evidencia=None, observacion=None):
 
         avance.full_clean()
         avance.save(update_fields=["evidencia", "observacion"])
+
+        despues = {
+            "evidencia": avance.evidencia,
+            "observacion": avance.observacion,
+        }
+
+        if antes != despues:
+            CorreccionHistorial.objects.create(
+                avance=avance,
+                usuario=usuario,
+                antes=antes,
+                despues=despues,
+            )
 
     return avance, compromiso
 

@@ -6,6 +6,7 @@ from django.core.validators import (
     MinValueValidator,
 )
 from django.db import models
+from django.utils import timezone
 
 from .adjuntos import ruta_adjunto, validar_archivo_adjunto
 
@@ -60,6 +61,23 @@ class Compromiso(models.Model):
     activo = models.BooleanField(
         default=True,
         verbose_name="Activo",
+    )
+
+    creado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="compromisos_creados",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        editable=False,
+        verbose_name="Creado por",
+    )
+
+    fecha_creacion = models.DateTimeField(
+        null=True,
+        blank=True,
+        editable=False,
+        verbose_name="Fecha de creacion",
     )
 
     class Meta:
@@ -127,6 +145,9 @@ class Compromiso(models.Model):
             })
 
     def save(self, *args, **kwargs):
+        if self._state.adding and self.fecha_creacion is None:
+            self.fecha_creacion = timezone.now()
+
         # El estado siempre se deriva del cumplimiento: nunca queda
         # un compromiso "verde" con 10% de avance.
         self.estado = self.calcular_estado(self.cumplimiento)
@@ -414,3 +435,112 @@ class AdjuntoAvance(models.Model):
 
     def __str__(self):
         return self.nombre_original
+
+
+class CorreccionHistorial(models.Model):
+    """Auditoria de correcciones de las transacciones T1 y T2."""
+
+    asignacion = models.ForeignKey(
+        AsignacionCompromiso,
+        on_delete=models.PROTECT,
+        related_name="correcciones",
+        null=True,
+        blank=True,
+    )
+
+    avance = models.ForeignKey(
+        RegistroAvance,
+        on_delete=models.PROTECT,
+        related_name="correcciones",
+        null=True,
+        blank=True,
+    )
+
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="correcciones_compromiso_realizadas",
+        verbose_name="Corregido por",
+    )
+
+    fecha = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name="Fecha de correccion",
+    )
+
+    antes = models.JSONField(
+        default=dict,
+        verbose_name="Valores anteriores",
+    )
+
+    despues = models.JSONField(
+        default=dict,
+        verbose_name="Valores nuevos",
+    )
+
+    class Meta:
+        verbose_name = "Correccion de historial"
+        verbose_name_plural = "Correcciones de historial"
+        ordering = ["-fecha", "-pk"]
+
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(
+                        asignacion__isnull=False,
+                        avance__isnull=True,
+                    )
+                    | models.Q(
+                        asignacion__isnull=True,
+                        avance__isnull=False,
+                    )
+                ),
+                name="correccion_origen_unico",
+            ),
+        ]
+
+    def __str__(self):
+        return f"Correccion #{self.pk} - {self.fecha}"
+
+    @property
+    def compromiso(self):
+        if self.asignacion_id:
+            return self.asignacion.compromiso
+        return self.avance.compromiso
+
+
+class CambioCompromiso(models.Model):
+    """Historial de ediciones directas del compromiso."""
+
+    compromiso = models.ForeignKey(
+        Compromiso,
+        on_delete=models.SET_NULL,
+        related_name="cambios_directos",
+        null=True,
+        blank=True,
+    )
+
+    compromiso_pk = models.PositiveIntegerField(
+        db_index=True,
+        editable=False,
+    )
+
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="cambios_compromiso_realizados",
+    )
+
+    fecha = models.DateTimeField(auto_now_add=True)
+
+    antes = models.JSONField(default=dict)
+
+    despues = models.JSONField(default=dict)
+
+    class Meta:
+        ordering = ["-fecha", "-pk"]
+        verbose_name = "Cambio de compromiso"
+        verbose_name_plural = "Cambios de compromisos"
+
+    def __str__(self):
+        return f"Cambio del compromiso #{self.compromiso_pk}"

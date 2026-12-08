@@ -30,8 +30,13 @@ from sgr_maestrosAPP.models import Meta as MetaModelo
 from tubo_gestionAPP.ambito import (
     compromisos_visibles,
     verificar_acceso_compromiso,
+    verificar_edicion_compromiso,
 )
 from tubo_gestionAPP.models import Compromiso
+from tubo_gestionAPP.auditoria import (
+    estado_compromiso,
+    registrar_cambio_compromiso,
+)
 
 from .permisos import exigir_permiso, obtener_o_404
 from .serializers import (
@@ -632,8 +637,15 @@ def servicio_reactivar(request, pk):
 # ============================================================
 
 def obtener_compromiso(request, pk):
+    if request.method in ("GET", "HEAD", "OPTIONS"):
+        queryset = Compromiso.objects.select_related(
+            "delegacion", "servicio"
+        )
+    else:
+        queryset = Compromiso.objects.select_for_update()
+
     compromiso = obtener_o_404(
-        Compromiso.objects.select_related("delegacion", "servicio"),
+        queryset,
         pk,
         "Compromiso no encontrado.",
     )
@@ -704,7 +716,7 @@ def compromiso_lista(request):
     serializer = CompromisoSerializer(data=request.data)
 
     if serializer.is_valid():
-        serializer.save()
+        serializer.save(creado_por=request.user)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -735,6 +747,7 @@ def compromiso_lista(request):
     responses={**RESPUESTAS_ELIMINAR, 403: RESPUESTA_403},
 )
 @api_view(["GET", "PUT", "PATCH", "DELETE"])
+@transaction.atomic
 def compromiso_detalle(request, pk):
     exigir_permiso(request, Compromiso)
     compromiso = obtener_compromiso(request, pk)
@@ -742,8 +755,23 @@ def compromiso_detalle(request, pk):
     if request.method == "GET":
         return Response(CompromisoSerializer(compromiso).data)
 
+    verificar_edicion_compromiso(request.user, compromiso)
+
     if request.method in ("PUT", "PATCH"):
-        return actualizar(request, CompromisoSerializer, compromiso)
+        antes = estado_compromiso(compromiso)
+
+        respuesta = actualizar(
+            request, CompromisoSerializer, compromiso
+        )
+
+        if respuesta.status_code == 200:
+            compromiso.refresh_from_db()
+
+            registrar_cambio_compromiso(
+                request.user, compromiso, antes
+            )
+
+        return respuesta
 
     return eliminar_definitivo(
         compromiso,
@@ -760,13 +788,19 @@ def compromiso_detalle(request, pk):
     responses={200: CompromisoSerializer, 403: RESPUESTA_403, 404: RESPUESTA_404},
 )
 @api_view(["POST"])
+@transaction.atomic
 def compromiso_desactivar(request, pk):
     exigir_permiso(request, Compromiso, "delete")
     compromiso = obtener_compromiso(request, pk)
+    verificar_edicion_compromiso(request.user, compromiso)
 
     if compromiso.activo:
+        antes = estado_compromiso(compromiso)
         compromiso.activo = False
         compromiso.save(update_fields=["activo"])
+        registrar_cambio_compromiso(
+            request.user, compromiso, antes
+        )
 
     return Response(CompromisoSerializer(compromiso).data)
 
@@ -778,13 +812,19 @@ def compromiso_desactivar(request, pk):
     responses={200: CompromisoSerializer, 403: RESPUESTA_403, 404: RESPUESTA_404},
 )
 @api_view(["POST"])
+@transaction.atomic
 def compromiso_reactivar(request, pk):
     exigir_permiso(request, Compromiso, "delete")
     compromiso = obtener_compromiso(request, pk)
+    verificar_edicion_compromiso(request.user, compromiso)
 
     if not compromiso.activo:
+        antes = estado_compromiso(compromiso)
         compromiso.activo = True
         compromiso.save(update_fields=["activo"])
+        registrar_cambio_compromiso(
+            request.user, compromiso, antes
+        )
 
     return Response(CompromisoSerializer(compromiso).data)
 
