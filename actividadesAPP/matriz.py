@@ -52,15 +52,8 @@ def matriz(request):
             pk=int(periodo_id),
         )
     else:
-        periodo = periodos.filter(
-            fecha_inicio__lte=hoy,
-            fecha_fin__gte=hoy,
-        ).first()
-
-        if periodo is None:
-            periodo = periodos.filter(
-                fecha_inicio__lte=hoy,
-            ).first()
+        # El más corto de los vigentes (trimestre antes que el año).
+        periodo = Periodo.vigente(hoy)
 
     datos_matriz = None
     resumen = None
