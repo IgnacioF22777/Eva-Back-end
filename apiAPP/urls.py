@@ -5,6 +5,7 @@ from drf_spectacular.views import (
     SpectacularSwaggerView,
 )
 from . import views
+from .sesion_web import abrir_sesion_web
 
 
 # ============================================================
@@ -23,6 +24,7 @@ urlpatterns = [
         name="api_token_refresh",
     ),
     path("yo/", views.usuario_actual, name="api_usuario_actual"),
+    path("sesion-web/", abrir_sesion_web, name="api_sesion_web"),
 
     # Delegaciones
     path(
