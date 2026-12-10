@@ -73,6 +73,8 @@
                 {% if perms.actividadesAPP.view_registroactividad %}
                 <details class="sgr-grupo" open>
                     <summary class="sgr-grupo-titulo">Actividades</summary>
+                    {% if user.perfil %}
+                    {# «Mis actividades» y «Mi matriz» exigen ficha de funcionario: un Administrador sin ficha recibía 403. #}
                     <a class="sgr-enlace" href="{% url 'actividades:lista' %}">
                         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>
                         Mis actividades
@@ -81,6 +83,7 @@
                         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
                         Mi matriz
                     </a>
+                    {% endif %}
                     <a class="sgr-enlace" href="{% url 'actividades:tubo' %}">
                         <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="M15 4v16"/></svg>
                         Tubo de seguimiento

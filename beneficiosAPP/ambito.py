@@ -64,6 +64,15 @@ def verificar_puede_modificar(usuario, nino):
         )
 
 
+def puede_modificar(usuario, nino):
+    """Versión sin excepción de verificar_puede_modificar, para las plantillas."""
+    try:
+        verificar_puede_modificar(usuario, nino)
+    except PermissionDenied:
+        return False
+    return True
+
+
 def verificar_administra_campanas(usuario):
     if not es_global(usuario):
         raise PermissionDenied("Solo el Administrador administra las campañas.")
