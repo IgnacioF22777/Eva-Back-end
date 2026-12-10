@@ -125,7 +125,7 @@
 
                     <div class="d-flex justify-content-end gap-2">
 
-                        <a href="{% url 'actividades:lista' %}"
+                        <a href="{% if user.perfil %}{% url 'actividades:lista' %}{% else %}{% url 'actividades:verificacion' %}{% endif %}"
                            class="btn btn-outline-secondary">
                             Cancelar
                         </a>

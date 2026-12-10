@@ -110,7 +110,7 @@ Detalle de la delegación
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
             <h5 class="mb-0">Servicios de la delegación</h5>
 
-            {% if perms.delegacionesAPP.add_servicio and delegacion.activo %}
+            {% if perms.delegacionesAPP.add_servicio and delegacion.activo and gestiona_servicios %}
                 <a href="{% url 'servicio_crear' delegacion.pk %}"
                    class="btn btn-primary btn-sm">
                     + Nuevo servicio
@@ -186,14 +186,14 @@ Detalle de la delegación
 
                         <td>
                             <div class="d-flex flex-wrap gap-2">
-                                {% if perms.delegacionesAPP.change_servicio %}
+                                {% if perms.delegacionesAPP.change_servicio and gestiona_servicios %}
                                     <a href="{% url 'servicio_editar' servicio.pk %}"
                                        class="btn btn-warning btn-sm">
                                         Editar
                                     </a>
                                 {% endif %}
 
-                                {% if perms.delegacionesAPP.delete_servicio %}
+                                {% if perms.delegacionesAPP.delete_servicio and gestiona_servicios %}
                                     <form method="POST"
                                           action="{% url 'servicio_cambiar_estado' servicio.pk %}"
                                           onsubmit="return confirm('{% if servicio.activo %}¿Dar de baja este servicio? Se conservará el registro.{% else %}¿Reactivar este servicio?{% endif %}');">
