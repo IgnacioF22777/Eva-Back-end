@@ -53,5 +53,57 @@ jobs:
       - name: Revisar que no falten migraciones
         run: python manage.py makemigrations --check --dry-run --settings=config.settings_pruebas
 
+      # Las pruebas de navegador (etiqueta «selenium») corren en el job
+      # siguiente, que instala Selenium.
       - name: Ejecutar las pruebas
-        run: python manage.py test --settings=config.settings_pruebas --verbosity 1
+        run: python manage.py test --settings=config.settings_pruebas --exclude-tag selenium --verbosity 1
+
+  navegador:
+    name: Selenium (Chrome sin ventana)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SGR_NAVEGADOR: chrome
+      # Si Chrome no abre, el job falla en vez de omitir las pruebas.
+      SGR_SELENIUM_OBLIGATORIO: "1"
+      SGR_CAPTURAS: capturas_selenium
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v5
+
+      - name: Instalar Python 3.13
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-pruebas.txt
+
+      - name: Instalar librerías del sistema
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config libmysqlclient-dev
+
+      - name: Instalar dependencias, con Selenium
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-pruebas.txt
+
+      # La máquina de GitHub ya trae Google Chrome; Selenium Manager
+      # obtiene el driver que corresponde a esa versión.
+      - name: Versión de Chrome
+        run: google-chrome --version
+
+      - name: Ejecutar las pruebas de navegador
+        run: python manage.py test --tag selenium --settings=config.settings_pruebas --verbosity 2
+
+      - name: Guardar capturas de las pruebas que fallaron
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: capturas-selenium
+          path: capturas_selenium/
+          if-no-files-found: ignore
+          retention-days: 7
