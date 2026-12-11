@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="920" viewBox="0 0 1500 920" font-family="Segoe UI, Arial, Helvetica, sans-serif" role="img" aria-label="Flujo de cambios y despliegue del SGR">
+<title>Flujo de cambios y despliegue del SGR</title>
+<defs>
+<marker id="punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#37474F"/></marker>
+<marker id="punta-abierta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#37474F" stroke-width="1.6"/></marker>
+</defs>
+<rect width="1500" height="920" fill="#FFFFFF"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#263238" text-anchor="start">Flujo de cambios y despliegue del SGR</text>
+<text x="30" y="64" font-size="13" font-weight="normal" fill="#607D8B" text-anchor="start">Plan de mantención, sección 6 · guía de instalación, Parte C</text>
+<rect x="20" y="90" width="1460" height="210" rx="10" fill="#F7F9FC" stroke="#D0D7E2" stroke-width="1.2"/>
+<text x="36" y="112" font-size="13" font-weight="bold" fill="#34495E" text-anchor="start">1. Desarrollo y revisión (GitHub)</text>
+<rect x="20" y="320" width="1460" height="200" rx="10" fill="#F4FAF4" stroke="#CFE3CF" stroke-width="1.2"/>
+<text x="36" y="342" font-size="13" font-weight="bold" fill="#34495E" text-anchor="start">2. Despliegue en el servidor, en este orden (líder técnico)</text>
+<rect x="20" y="540" width="1460" height="360" rx="10" fill="#FFFAF2" stroke="#EEDDC4" stroke-width="1.2"/>
+<text x="36" y="562" font-size="13" font-weight="bold" fill="#34495E" text-anchor="start">3. Verificación y cierre</text>
+<rect x="36" y="170" width="180" height="80" rx="8" fill="#FFFFFF" stroke="#546E7A" stroke-width="1.5"/>
+<text x="126.0" y="197.2" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">Solicitud</text>
+<text x="126.0" y="216.2" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">issue en GitHub</text>
+<text x="126.0" y="233.2" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">con prioridad</text>
+<rect x="244" y="170" width="180" height="80" rx="8" fill="#FFFFFF" stroke="#546E7A" stroke-width="1.5"/>
+<text x="334.0" y="205.7" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">Rama desde main</text>
+<text x="334.0" y="224.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">fix/ · feat/ · docs/ · test/</text>
+<rect x="452" y="170" width="180" height="80" rx="8" fill="#FFFFFF" stroke="#546E7A" stroke-width="1.5"/>
+<text x="542.0" y="197.2" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">Cambio + prueba</text>
+<text x="542.0" y="216.2" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">cada corrección trae</text>
+<text x="542.0" y="233.2" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">la prueba que la detecta</text>
+<rect x="660" y="170" width="180" height="80" rx="8" fill="#FFFFFF" stroke="#546E7A" stroke-width="1.5"/>
+<text x="750.0" y="197.2" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">Pull Request</text>
+<text x="750.0" y="216.2" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">declara migraciones,</text>
+<text x="750.0" y="233.2" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">dependencias y .env</text>
+<rect x="868" y="170" width="180" height="80" rx="8" fill="#E8F5E9" stroke="#546E7A" stroke-width="1.5"/>
+<text x="958.0" y="197.2" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">GitHub Actions</text>
+<text x="958.0" y="216.2" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">check · migraciones</text>
+<text x="958.0" y="233.2" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">batería completa</text>
+<rect x="1076" y="170" width="180" height="80" rx="8" fill="#FFFFFF" stroke="#546E7A" stroke-width="1.5"/>
+<text x="1166.0" y="188.7" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">Revisión</text>
+<text x="1166.0" y="207.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">por otra persona;</text>
+<text x="1166.0" y="224.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">migraciones probadas</text>
+<text x="1166.0" y="241.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">en una copia con datos</text>
+<rect x="1284" y="170" width="180" height="80" rx="8" fill="#FFFFFF" stroke="#546E7A" stroke-width="1.5"/>
+<text x="1374.0" y="197.2" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">Fusión a main</text>
+<text x="1374.0" y="216.2" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">la hace el</text>
+<text x="1374.0" y="233.2" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">líder técnico</text>
+<polyline points="216,210 242,210" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<polyline points="424,210 450,210" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<polyline points="632,210 658,210" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<polyline points="840,210 866,210" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<polyline points="1048,210 1074,210" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<polyline points="1256,210 1282,210" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<circle cx="126" cy="133" r="9" fill="#263238"/>
+<polyline points="126,142 126,168" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<polyline points="958,170 958,152 552,152 552,168" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<text x="755.0" y="147" font-size="11" font-weight="normal" fill="#C62828" text-anchor="middle">falla: corregir</text>
+<polyline points="1166,170 1166,134 532,134 532,168" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<text x="849.0" y="129" font-size="11" font-weight="normal" fill="#C62828" text-anchor="middle">cambios pedidos</text>
+<polyline points="1374,250 1374,285 28,285 28,420 34,420" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<text x="700" y="280" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">versión aprobada en main</text>
+<rect x="36" y="380" width="160" height="80" rx="8" fill="#FFF3E0" stroke="#546E7A" stroke-width="1.5"/>
+<text x="116.0" y="407.2" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">1. Respaldo</text>
+<text x="116.0" y="426.2" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">base de datos y</text>
+<text x="116.0" y="443.2" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">commit anterior</text>
+<rect x="216" y="380" width="160" height="80" rx="8" fill="#FFFFFF" stroke="#546E7A" stroke-width="1.5"/>
+<text x="296.0" y="415.7" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">2. git pull</text>
+<text x="296.0" y="434.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">--ff-only origin main</text>
+<rect x="396" y="380" width="160" height="80" rx="8" fill="#FFFFFF" stroke="#546E7A" stroke-width="1.5"/>
+<text x="476.0" y="415.7" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">3. pip install</text>
+<text x="476.0" y="434.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">-r requirements.txt</text>
+<rect x="576" y="380" width="160" height="80" rx="8" fill="#FFFFFF" stroke="#546E7A" stroke-width="1.5"/>
+<text x="656.0" y="415.7" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">4. migrate</text>
+<text x="656.0" y="434.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">antes: showmigrations</text>
+<rect x="756" y="380" width="160" height="80" rx="8" fill="#FFFFFF" stroke="#546E7A" stroke-width="1.5"/>
+<text x="836.0" y="415.7" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">5. crear_roles</text>
+<text x="836.0" y="434.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">permisos por perfil</text>
+<rect x="936" y="380" width="160" height="80" rx="8" fill="#FFFFFF" stroke="#546E7A" stroke-width="1.5"/>
+<text x="1016.0" y="415.7" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">6. collectstatic</text>
+<text x="1016.0" y="434.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">--noinput</text>
+<rect x="1116" y="380" width="160" height="80" rx="8" fill="#FFFFFF" stroke="#546E7A" stroke-width="1.5"/>
+<text x="1196.0" y="415.7" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">7. check</text>
+<text x="1196.0" y="434.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">sin errores</text>
+<rect x="1296" y="380" width="160" height="80" rx="8" fill="#FFFFFF" stroke="#546E7A" stroke-width="1.5"/>
+<text x="1376.0" y="407.2" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">8. Reiniciar</text>
+<text x="1376.0" y="426.2" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">Gunicorn, recién</text>
+<text x="1376.0" y="443.2" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">ahora</text>
+<polyline points="196,420 214,420" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<polyline points="376,420 394,420" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<polyline points="556,420 574,420" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<polyline points="736,420 754,420" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<polyline points="916,420 934,420" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<polyline points="1096,420 1114,420" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<polyline points="1276,420 1294,420" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<text x="36" y="496" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="start" font-style="italic">Si el PR trae migraciones o dependencias nuevas, el respaldo es obligatorio y se despliega fuera del horario de uso.</text>
+<polyline points="1376,460 1376,598" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<rect x="1256" y="600" width="200" height="90" rx="8" fill="#FFFFFF" stroke="#546E7A" stroke-width="1.5"/>
+<text x="1356.0" y="623.7" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">Verificación</text>
+<text x="1356.0" y="642.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">B8: direcciones, servicios</text>
+<text x="1356.0" y="659.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">y migraciones</text>
+<text x="1356.0" y="676.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">F2: SGR Móvil</text>
+<polygon points="1060,645 1120,605 1180,645 1120,685" fill="#FFFDE7" stroke="#546E7A" stroke-width="1.5"/>
+<text x="1120" y="649" font-size="12" font-weight="bold" fill="#263238" text-anchor="middle">¿Funciona?</text>
+<polyline points="1256,645 1182,645" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<polyline points="1060,645 902,645" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<text x="1046" y="637" font-size="12" font-weight="bold" fill="#2E7D32" text-anchor="end">Sí</text>
+<rect x="640" y="605" width="260" height="80" rx="8" fill="#E8F5E9" stroke="#43A047" stroke-width="1.5"/>
+<text x="770.0" y="632.2" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">Etiquetar y registrar</text>
+<text x="770.0" y="651.2" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">etiqueta de Git y fila en el</text>
+<text x="770.0" y="668.2" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">registro de mantenciones (sección 14)</text>
+<polyline points="640,645 590,645" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<circle cx="575" cy="645" r="13" fill="#FFFFFF" stroke="#263238" stroke-width="2"/>
+<circle cx="575" cy="645" r="7" fill="#263238"/>
+<polyline points="1120,685 1120,758" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<text x="1128" y="726" font-size="12" font-weight="bold" fill="#C62828" text-anchor="start">No</text>
+<rect x="990" y="760" width="260" height="110" rx="8" fill="#FFEBEE" stroke="#E53935" stroke-width="1.5"/>
+<text x="1120.0" y="785.2" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">Volver atrás</text>
+<text x="1120.0" y="804.2" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">git checkout del commit anterior;</text>
+<text x="1120.0" y="821.2" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">restaurar el respaldo solo si las</text>
+<text x="1120.0" y="838.2" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">migraciones dañaron datos;</text>
+<text x="1120.0" y="855.2" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">reiniciar Gunicorn</text>
+<polyline points="990,815 902,815" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<rect x="640" y="760" width="260" height="110" rx="8" fill="#FFFFFF" stroke="#E53935" stroke-width="1.5"/>
+<text x="770.0" y="793.7" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">Registrar el incidente</text>
+<text x="770.0" y="812.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">causa, solución y mejora</text>
+<text x="770.0" y="829.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">(plan, secciones 9 y 14)</text>
+<text x="770.0" y="846.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">y corregir con un PR nuevo</text>
+<polyline points="640,815 12,815 12,210 34,210" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<text x="300" y="807" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">nuevo ciclo de cambio</text>
+</svg>
