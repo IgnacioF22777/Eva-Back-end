@@ -1,4 +1,8 @@
 @startuml DiagramaDespliegueAWS
+' Versión PlantUML del diagrama de despliegue (actualizada el 11-12-2026).
+' La imagen docs/DiagramaDespliegueAWS.png se genera desde
+' docs/diagramas/despliegue_aws.svg (docs/diagramas/generar_diagramas.py);
+' este archivo describe lo mismo para quien use PlantUML.
 !theme plain
 skinparam shadowing false
 skinparam componentStyle rectangle
@@ -8,45 +12,61 @@ skinparam defaultFontName "Segoe UI"
 skinparam ArrowColor #37474F
 skinparam NodeBorderColor #263238
 
-title Diagrama de Despliegue (Vista Física) — SGR Municipalidad de La Serena en AWS
+title Diagrama de Despliegue (Vista Física) — SGR Municipalidad de La Serena en AWS\nEstado verificado el 11-12-2026 · main en el commit 852a640
 
-actor "Usuario / Funcionario\n(Navegador Web)" as usuario
-
-cloud "GitHub\nrepositorio Eva-Back-end" as github
+actor "Usuarios del SGR\n(navegador web)" as usuario
+node "SGR Móvil\n(aplicación Android)" as movil
+actor "Equipo del proyecto\n(desarrollo y administración)" as equipo
+cloud "GitHub\nrepositorio Eva-Back-end\nActions: pruebas en cada PR" as github
+cloud "Let's Encrypt\n(autoridad certificadora)" as letsencrypt
+cloud "sslip.io (DNS)\n44-217-180-71.sslip.io" as sslip
 
 node "AWS Cloud" as aws {
-  node "Región: us-east-1" as region {
+  node "Región: us-east-1 (zona us-east-1d)" as region {
     node "VPC por defecto" as vpc {
-      node "Subred pública\n(Security Group: SSH 22, HTTP 80)" as subnet {
+      node "Subred pública\n(Security Group launch-wizard-1: SSH 22, HTTP 80, HTTPS 443)" as subnet {
 
-        node "Servidor Web — Amazon EC2\nInstancia: i-0f23821287dc77046\nt3.micro · Amazon Linux 2023\nElastic IP: 44.217.180.71" as ec2 {
+        node "Servidor Web — Amazon EC2\nInstancia: i-0f23821287dc77046\nt3.micro (2 vCPU, 1 GiB) · Amazon Linux 2023.12\nElastic IP: 44.217.180.71" as ec2 {
 
-          node "Nginx 1.30.4\n(puerto 80)" as nginx {
-            artifact "eva.conf\nreverse proxy + estáticos + phpMyAdmin" as nginxconf
+          node "Nginx 1.30.4\n(80: redirige a HTTPS · 443: TLS y HTTP/2)" as nginx {
+            artifact "eva.conf\nreverse proxy + estáticos" as nginxconf
           }
 
-          node "phpMyAdmin\n(PHP-FPM)" as pma
+          node "certbot-renew.timer\n(renueva el certificado)" as certbot
+          node "phpMyAdmin\n(PHP-FPM, solo 127.0.0.1)" as pma
+          node "OpenSSH\n(puerto 22)" as sshd
 
           node "Gunicorn 23.0.0\n3 workers · servicio systemd" as gunicorn {
             artifact "config.wsgi:application\n(WSGI)" as wsgi
-            artifact "Entorno virtual Python 3.9.25\nDjango 4.2.30 + mysqlclient" as venv
+            artifact "Entorno virtual venv313\nPython 3.13.15 · Django 5.2.19 LTS\nDRF + Simple JWT + drf-spectacular" as venv
 
-            package "Aplicaciones Django" as apps {
-              component "delegacionesAPP" as a1
-              component "tubo_gestionAPP" as a2
-              component "emergenciasTerritorialesAPP" as a3
-              component "reportesCiudadanosAPP" as a4
-              component "sgr_maestrosAPP" as a5
-              component "seguridadAPP" as a6
+            package "Aplicaciones Django (16)" as apps {
+              component "apiAPP" as a1
+              component "actividadesAPP" as a2
+              component "alertasAPP" as a3
+              component "atencionSocialAPP" as a4
+              component "beneficiosAPP" as a5
+              component "comunidadAPP" as a6
+              component "delegacionesAPP" as a7
+              component "emergenciasTerritorialesAPP" as a8
+              component "matrizAPP" as a9
+              component "oficinaPartesAPP" as a10
+              component "organizacionesAPP" as a11
+              component "puntajeEquipoAPP" as a12
+              component "reportesCiudadanosAPP" as a13
+              component "seguridadAPP" as a14
+              component "sgr_maestrosAPP" as a15
+              component "tubo_gestionAPP" as a16
             }
           }
 
-          database "MariaDB 10.5.29\nmariadbd · 127.0.0.1:3306\nBD: evaluacion_db" as db {
-            artifact "Tablas del SGR\n(delegaciones, compromisos, maestros,\nseguridad, emergencias, reportes)" as tablas
-          }
+          database "MariaDB 10.5.29\nmariadbd · 127.0.0.1:3306\nBD: evaluacion_db" as db
 
           artifact "Socket Unix\nEva-Back-end.sock" as sock
           folder "staticfiles\n(collectstatic)" as static
+          folder "media\n(evidencias subidas)" as media
+          folder "Respaldos\n~/backups · ~/respaldos_sgr" as respaldos
+          artifact ".env\n(permisos 600)" as env
         }
       }
     }
@@ -54,19 +74,31 @@ node "AWS Cloud" as aws {
 }
 
 ' --- Relaciones de comunicación ---
-usuario --> nginx : HTTP :80
+usuario --> nginx : HTTPS :443
+movil --> nginx : HTTPS :443\nAPI REST + JWT
+sslip ..> ec2 : resuelve el nombre\na la IP elástica
+letsencrypt --> certbot : certificado\n(valida por :80)
+certbot ..> nginx : recarga
 nginx --> sock : proxy_pass
 sock --> gunicorn : WSGI
 nginx --> static : /static/\n(archivos estáticos)
-nginx --> pma : /phpmyadmin\nFastCGI
-gunicorn --> db : MySQL\n(mysqlclient) :3306
 wsgi ..> apps : carga
+gunicorn --> db : MySQL\n(mysqlclient) :3306
+gunicorn ..> media : evidencias
+gunicorn ..> env : configuración
+pma --> db : SQL
+equipo --> sshd : SSH :22\n(llave .pem)
+sshd ..> pma : túnel SSH
 github ..> ec2 : git pull\n(despliegue)
+db ..> respaldos : mariadb-dump
 
 note right of ec2
   Servidor único (monolito):
   Nginx + Gunicorn + MariaDB + phpMyAdmin
   conviven en la misma instancia EC2.
+  Cerrados a internet: 3306 y el socket.
+  MariaDB 10.5 sin soporte desde el 24-06-2025
+  (ver el plan de mantención, sección 7).
 end note
 
 @enduml

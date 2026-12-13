@@ -3,18 +3,26 @@
 Guía paso a paso para instalar el Sistema de Gestión de Resultados (SGR) en un
 equipo local y en un servidor AWS EC2, actualizarlo, respaldarlo y verificarlo.
 
-Última actualización: 21-11-2026 (incluye `.env.example`, pruebas sin MariaDB,
-datos de demostración y alertas de registros sospechosos R6).
+Última actualización: 11-12-2026 (EVA 4: versiones verificadas en el
+servidor, revisión de seguridad con `check --deploy`, aplicación SGR Móvil,
+memoria de intercambio y respaldo automático recomendados). Versión anterior:
+21-11-2026 (`.env.example`, pruebas sin MariaDB, datos de demostración y
+alertas R6).
+
+Documentos relacionados: [plan de mantención y transferencia](PLAN_MANTENCION_Y_TRANSFERENCIA.md)
+y [diagramas](diagramas/README.md).
 
 > **Nunca** escribas contraseñas reales en este documento, en el repositorio ni
 > en el informe. Donde aparece `<…>` va un valor que defines tú.
 
-| Versión | Valor |
-|---|---|
-| Python | 3.13 |
-| Django | 5.2 LTS (ver `requirements.txt`) |
-| Base de datos | MariaDB 10.5+ o MySQL 8 |
-| Servidor | Amazon Linux 2023, Nginx, Gunicorn |
+| Componente | Versión requerida | Instalada en el servidor (verificado el 11-12-2026) |
+|---|---|---|
+| Python | 3.13 | 3.13.15 (entorno `venv313`) |
+| Django | 5.2 LTS (ver `requirements.txt`) | 5.2.19 |
+| Base de datos | MariaDB 10.5+ o MySQL 8 | MariaDB 10.5.29 |
+| Servidor web | Nginx + Gunicorn | Nginx 1.30.4 y Gunicorn 23.0.0 (3 workers) |
+| Sistema operativo | Amazon Linux 2023 | Amazon Linux 2023.12 |
+| Instancia | t3.micro o superior | t3.micro: 2 vCPU, 1 GiB de RAM y disco de 8 GB (38 % usado) |
 
 ---
 
@@ -160,7 +168,10 @@ python manage.py test                                  # sobre MariaDB (usa el .
 python manage.py test --settings=config.settings_pruebas   # sin MariaDB ni .env (SQLite en memoria)
 ```
 
-Resultado esperado al 30-11-2026: **824 pruebas OK** (818 hasta el commit `1a9b883`; el PR #37 suma las 2 de CP-PER-004, el PR #38 las 3 de contraste de la interfaz y CP-SEG-009 una de la documentación del 401 en Swagger).
+Resultado esperado al 11-12-2026: **965 pruebas OK** en `main` (commit
+`852a640`, integración EVA 4). Con los PR #51 (pruebas OWASP) y #52
+(validación de cálculos), pendientes de fusión, son **1010**. Cada PR que
+agrega pruebas debe actualizar este número.
 
 `check` no debe mostrar advertencias `sgr.W001`/`sgr.W002`; si aparecen, las
 versiones instaladas no coinciden con `requirements.txt`
@@ -195,6 +206,23 @@ sudo systemctl enable --now mariadb nginx
 
 El Python 3.9 del sistema no se toca: lo usa `dnf`. El proyecto usa
 `python3.13` en su propio entorno virtual.
+
+**Memoria de intercambio (recomendada en t3.micro).** La instancia tiene
+1 GiB de RAM y Amazon Linux no crea *swap*. Durante `pip install`, una carga
+alta o una prueba de estrés, el sistema puede terminar procesos («Killed»).
+Un archivo de 1 GB lo evita:
+
+```bash
+sudo dd if=/dev/zero of=/swapfile bs=1M count=1024
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+echo '/swapfile swap swap defaults 0 0' | sudo tee -a /etc/fstab
+swapon --show                              # debe listar /swapfile
+```
+
+> Al 11-12-2026 el servidor **no** tiene memoria de intercambio. Queda
+> recomendado en el [plan de mantención](PLAN_MANTENCION_Y_TRANSFERENCIA.md).
 
 ### B3. MariaDB
 
@@ -258,6 +286,23 @@ venv313/bin/python manage.py check --deploy
 `migrate` también crea la tabla de caché compartida `sgr_cache`.
 Luego carga los datos del paso A6 con `venv313/bin/python`.
 
+`check --deploy` revisa la configuración de seguridad. Con HTTPS activo (B9)
+quedan estas advertencias, que se **aceptan** por las razones indicadas:
+
+| Advertencia | Por qué se acepta |
+|---|---|
+| `security.W008` (`SECURE_SSL_REDIRECT`) | Nginx ya redirige todo el puerto 80 a HTTPS (301). Si se quiere, se activa con `SECURE_SSL_REDIRECT=True` en el `.env`. |
+| `security.W005` (HSTS con subdominios) | `sslip.io` es un dominio compartido: no corresponde aplicar HSTS a sus otros subdominios. |
+| `security.W021` (HSTS *preload*) | Un dominio compartido no se puede inscribir en la lista de precarga de los navegadores. |
+
+Cualquier otra advertencia se corrige antes de abrir el sitio. En particular,
+`security.W009` indica que `SECRET_KEY` es corta o fue generada por Django
+como clave de desarrollo (`django-insecure-…`): genera una nueva con el
+comando de A4 (50 caracteres aleatorios), ponla en el `.env` y reinicia
+Gunicorn. Al cambiarla se cierran todas las sesiones web y dejan de servir
+los tokens de la API y los enlaces de recuperación de contraseña emitidos
+antes, por lo que conviene hacerlo fuera del horario de uso.
+
 ### B6. Gunicorn (servicio)
 
 ```bash
@@ -271,14 +316,22 @@ After=network.target mariadb.service
 
 [Service]
 User=ec2-user
-Group=nginx
+Group=ec2-user
 WorkingDirectory=/home/ec2-user/Eva-Back-end
 ExecStart=/home/ec2-user/Eva-Back-end/venv313/bin/gunicorn --workers 3 --bind unix:/home/ec2-user/Eva-Back-end/Eva-Back-end.sock config.wsgi:application
 Restart=on-failure
+RestartSec=5s
 
 [Install]
 WantedBy=multi-user.target
 ```
+
+Es el mismo servicio que funciona en el servidor (revisado el 11-12-2026 con
+`systemctl cat gunicorn`), con una diferencia: aquí `After=` incluye
+`mariadb.service`, para que al encender la instancia Gunicorn arranque
+después de la base de datos. En el servidor solo dice `After=network.target`
+y conviene agregarlo en la próxima mantención. Tres *workers* es lo
+recomendado para 2 vCPU; con 1 GiB de RAM no conviene subirlo.
 
 ```bash
 sudo systemctl daemon-reload
@@ -313,17 +366,26 @@ sudo nginx -t && sudo systemctl reload nginx
 
 ### B8. Verificación
 
-| Comprobación | Resultado esperado |
-|---|---|
-| `http://<IP>/seguridad/login/` | 200, página con estilos |
-| `http://<IP>/admin/` | 404 (Django Admin cerrado) |
-| `http://<IP>/media/` | 404 (archivos subidos no públicos) |
-| `http://<IP>/phpmyadmin/` (si existe) | 403 desde internet |
-| Iniciar sesión con el superusuario | Panel del Administrador |
-| 5 contraseñas erróneas seguidas | El 6.º intento responde 429 |
-| `systemctl is-active nginx gunicorn mariadb` | `active` × 3 |
-| `http://<IP>/api/swagger/` | 200, documentación de la API |
-| `http://<IP>/alertas/` sin sesión | 302 hacia el login |
+Antes de activar HTTPS (B9) las direcciones son `http://<IP>/…`; después,
+`https://<dominio>/…`. La última columna es el resultado del servidor del
+proyecto el 11-12-2026 (`https://44-217-180-71.sslip.io`).
+
+| Comprobación | Resultado esperado | 11-12-2026 |
+|---|---|---|
+| `/seguridad/login/` | 200, página con estilos | 200 |
+| `/admin/` | 404 (Django Admin cerrado) | 404 |
+| `/media/` | 404 (archivos subidos no públicos) | 404 |
+| `/phpmyadmin/` desde internet | 403 por HTTP y 404 por HTTPS (solo por túnel SSH) | 404 |
+| `/api/swagger/` | 200, documentación de la API | 200 |
+| `/api/yo/` sin token | 401 | 401 |
+| `/alertas/` sin sesión | 302 hacia el login | 302 |
+| `http://<dominio>/seguridad/login/` | 301 hacia `https://` | 301 |
+| Cabeceras de la respuesta | `Strict-Transport-Security`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin` y cookie `csrftoken` con `Secure` | Todas presentes |
+| Iniciar sesión con el superusuario | Panel del Administrador | — |
+| 5 contraseñas erróneas seguidas | El 6.º intento responde 429 | — |
+| `systemctl is-active nginx gunicorn mariadb` | `active` × 3 | `active` × 3 |
+| `manage.py showmigrations --plan \| grep -c "\[ \]"` | 0 (sin migraciones pendientes) | 0 |
+| `manage.py check --deploy` | Sin errores; las advertencias se revisan con la tabla de B5 | Sin errores; advertencias revisadas |
 
 ### B9. HTTPS con Let's Encrypt
 
@@ -438,14 +500,17 @@ antes de aplicar las migraciones.
 ```bash
 cd ~/Eva-Back-end
 # 1. Respaldo
-mkdir -p ~/backups
+mkdir -p ~/backups && chmod 700 ~/backups
+git log --oneline -1 > ~/backups/commit_anterior_$(date +%Y%m%d_%H%M%S).txt   # para volver atrás
 mariadb-dump -u <usuario> -p --single-transaction --quick --hex-blob evaluacion_db \
     > ~/backups/evaluacion_db_$(date +%Y%m%d_%H%M%S).sql
+chmod 600 ~/backups/*.sql                   # el respaldo tiene datos personales
 # 2. Código y dependencias
 git pull --ff-only origin main
 venv313/bin/pip install -r requirements.txt
 #    Si la versión trae variables nuevas, agrégalas al .env (compara con .env.example)
 # 3. Base de datos y estáticos
+venv313/bin/python manage.py showmigrations --plan | grep "\[ \]"   # qué migraciones se aplicarán
 venv313/bin/python manage.py migrate
 venv313/bin/python manage.py crear_roles
 venv313/bin/python manage.py collectstatic --noinput
@@ -454,7 +519,19 @@ venv313/bin/python manage.py check
 sudo systemctl restart gunicorn
 ```
 
-Luego repite la verificación B8.
+Luego repite la verificación B8 y, si cambió la API, la verificación de
+SGR Móvil (Parte F).
+
+Antes de desplegar, revisa en el PR si trae **migraciones** (carpetas
+`migrations/`) o **dependencias** nuevas (`requirements.txt`): en ese caso,
+el respaldo del paso 1 es obligatorio y conviene desplegar fuera del horario
+de uso.
+
+> El despliegue de la integración EVA 4 (08-12-2026) usó un respaldo
+> completo en `~/respaldos_sgr/<fecha>/`: base (`.sql.gz`), código, `media/`,
+> `.env` y el commit anterior, con sumas `SHA256SUMS`. Cualquiera de las dos
+> carpetas sirve; lo importante es que el respaldo exista **antes** de
+> `migrate` y que solo lo pueda leer `ec2-user` (permisos 700 y 600).
 
 ### Volver atrás
 
@@ -483,6 +560,92 @@ mariadb -u <usuario> -p restauracion_prueba < ~/backups/<respaldo>.sql
 Respalda también la carpeta `media/` (evidencias subidas):
 `tar czf ~/backups/media_$(date +%Y%m%d).tar.gz media/`.
 
+### D2. Respaldo automático diario (recomendado)
+
+Al 11-12-2026 los respaldos se hacen a mano antes de cada despliegue. Para
+no perder más de un día de datos, se recomienda programar uno diario con
+`systemd` (Amazon Linux 2023 no trae `cron`).
+
+1. Credenciales de MariaDB para el respaldo, legibles solo por `ec2-user`
+   (se escriben con el editor para que la clave no quede en el historial de
+   la consola):
+
+   ```bash
+   nano ~/.my.cnf
+   #   [client]
+   #   user=<usuario>
+   #   password=<clave>
+   chmod 600 ~/.my.cnf
+   ```
+
+2. Script `~/respaldo_diario.sh`:
+
+   ```bash
+   #!/bin/bash
+   set -euo pipefail
+   DESTINO=/home/ec2-user/backups
+   FECHA=$(date +%Y%m%d_%H%M%S)
+   umask 077
+   mkdir -p "$DESTINO"
+   mariadb-dump --single-transaction --quick --hex-blob evaluacion_db \
+       | gzip > "$DESTINO/diario_evaluacion_db_$FECHA.sql.gz"
+   tar czf "$DESTINO/diario_media_$FECHA.tar.gz" -C /home/ec2-user/Eva-Back-end media
+   # Conserva 14 días de respaldos diarios
+   find "$DESTINO" -name 'diario_*' -mtime +14 -delete
+   ```
+
+   ```bash
+   chmod 700 ~/respaldo_diario.sh
+   ```
+
+3. Servicio y temporizador:
+
+   ```bash
+   sudo tee /etc/systemd/system/sgr-respaldo.service > /dev/null <<'EOF'
+   [Unit]
+   Description=Respaldo diario del SGR
+   After=mariadb.service
+
+   [Service]
+   Type=oneshot
+   User=ec2-user
+   ExecStart=/home/ec2-user/respaldo_diario.sh
+   EOF
+
+   sudo tee /etc/systemd/system/sgr-respaldo.timer > /dev/null <<'EOF'
+   [Unit]
+   Description=Respaldo diario del SGR (03:30 hora de Chile)
+
+   [Timer]
+   OnCalendar=*-*-* 03:30:00 America/Santiago
+   Persistent=true
+
+   [Install]
+   WantedBy=timers.target
+   EOF
+
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now sgr-respaldo.timer
+   sudo systemctl start sgr-respaldo.service      # primera ejecución de prueba
+   systemctl list-timers sgr-respaldo.timer
+   ls -l ~/backups | tail -3
+   ```
+
+   `Persistent=true` hace que, si la instancia estaba apagada a esa hora (el
+   laboratorio de AWS se apaga solo), el respaldo se haga al encenderla.
+
+4. **Copia fuera del servidor.** Los respaldos guardados en la misma
+   instancia se pierden si se pierde la instancia. Al menos una vez por
+   semana, descarga el último a un equipo del equipo (o a un *bucket* S3
+   privado):
+
+   ```bash
+   scp -i "ruta/llave.pem" "ec2-user@<IP>:backups/diario_evaluacion_db_*.sql.gz" ./respaldos/
+   ```
+
+   Guarda esas copias en una carpeta cifrada o de acceso restringido: tienen
+   RUT, nombres y teléfonos de vecinos y funcionarios.
+
 ---
 
 ## Parte E. Cierre: cambio de contraseñas
@@ -495,9 +658,65 @@ durante la revisión:
 2. Usuario de MariaDB:
    `ALTER USER '<usuario>'@'localhost' IDENTIFIED BY '<clave nueva>';`
    y actualiza `DB_PASSWORD` en el `.env`.
-3. `SECRET_KEY` nueva en el `.env` (cierra todas las sesiones abiertas).
+3. `SECRET_KEY` nueva en el `.env`, generada con el comando de A4 (cierra
+   todas las sesiones abiertas e invalida los tokens de SGR Móvil).
 4. Clave de aplicación del correo, si se compartió.
-5. `sudo systemctl restart gunicorn` y repite la verificación B8.
+5. Llave SSH (`.pem`) de la instancia, si se compartió fuera del equipo: crea
+   un par nuevo en EC2, agrégalo a `~/.ssh/authorized_keys`, comprueba que
+   entra y recién entonces quita la llave antigua.
+6. `sudo systemctl restart gunicorn` y repite la verificación B8.
+   `check --deploy` no debe mostrar `security.W009`.
+
+---
+
+## Parte F. Aplicación SGR Móvil (Android)
+
+SGR Móvil es la aplicación Android del proyecto. Su código está fuera de
+este repositorio; aquí se documenta lo que el **servidor** necesita para que
+funcione y cómo comprobarlo. La aplicación no guarda contraseñas: inicia
+sesión con la API, usa tokens JWT y, para mostrar las pantallas web, pide
+una sesión con `/api/sesion-web/`. El diagrama de secuencia está en
+[`diagramas/secuencia_sgr_movil.svg`](diagramas/secuencia_sgr_movil.svg).
+
+### F1. Requisitos del servidor
+
+- HTTPS activo (B9). La aplicación debe apuntar a
+  `https://44-217-180-71.sslip.io/api/` (o al dominio que lo reemplace) y no
+  a `http://`.
+- Si cambia el dominio, actualizar `ALLOWED_HOSTS` y `CSRF_TRUSTED_ORIGINS`
+  en el `.env` y la dirección configurada en la aplicación.
+- Duración de los tokens (`config/settings.py`, `SIMPLE_JWT`): acceso
+  30 minutos y renovación 8 horas, igual que la sesión web. Al cambiar la
+  contraseña o desactivar la cuenta, los tokens dejan de servir.
+
+| Ruta | Uso en la aplicación |
+|---|---|
+| `POST /api/token/` | Inicio de sesión con RUT o correo y contraseña. Comparte el bloqueo de la web: 5 intentos fallidos bloquean 15 minutos (429). |
+| `POST /api/token/refresh/` | Renueva el token de acceso con el de renovación. |
+| `GET /api/yo/` | Datos y perfil del usuario conectado. |
+| `POST /api/sesion-web/` | Con el token de acceso, crea la sesión web (cookies `sessionid` y `csrftoken`) que vence junto con el token. Responde 204; 401 si el token no es válido y 403 si la cuenta no tiene perfil. |
+| `GET /api/adjuntos/<id>/descargar/` | Descarga una evidencia de un avance, con los mismos permisos y ámbito por delegación de la web. |
+
+### F2. Verificación después de un despliegue
+
+Con una cuenta de prueba (no la del Administrador), desde un equipo con
+`curl`. Escribe la contraseña en el archivo `cuerpo.json` con un editor, no en
+la consola, y bórralo al terminar:
+
+```bash
+# cuerpo.json: {"username": "<rut de prueba>", "password": "<clave de prueba>"}
+curl -s -X POST https://<dominio>/api/token/ \
+     -H "Content-Type: application/json" -d @cuerpo.json      # 200 con access y refresh
+curl -s https://<dominio>/api/yo/ -H "Authorization: Bearer <access>"    # 200 con el perfil
+curl -s -o /dev/null -w "%{http_code}\n" -X POST https://<dominio>/api/sesion-web/ \
+     -H "Authorization: Bearer <access>"                       # 204
+curl -s -o /dev/null -w "%{http_code}\n" -X POST https://<dominio>/api/sesion-web/   # 401 sin token
+rm cuerpo.json
+```
+
+En el teléfono: iniciar sesión, abrir una pantalla web desde la aplicación
+(debe entrar sin pedir la contraseña otra vez) y descargar una evidencia de
+un avance de la propia delegación.
 
 ---
 
@@ -514,6 +733,11 @@ durante la revisión:
 | Advertencia `sgr.W002` | Versiones distintas a `requirements.txt`: reinstala dependencias. |
 | `pip` no encuentra una versión | Se está usando un Python distinto de 3.13. |
 | SSH con *timeout* | La instancia está apagada o tu IP no está permitida en el grupo de seguridad. |
+| `Killed` durante `pip install` o el sitio se cae con carga alta | Falta memoria: crea la memoria de intercambio (B2). Revisa con `sudo dmesg \| grep -i "out of memory"`. |
+| SGR Móvil responde «sesión expirada» o 401 | El token de acceso dura 30 minutos: la aplicación debe renovarlo con `/api/token/refresh/`. Si se cambió la contraseña o la `SECRET_KEY`, hay que iniciar sesión de nuevo. |
+| `/api/sesion-web/` responde 403 | La cuenta no tiene perfil (Administrador, Supervisor o Administrativo) o está desactivada. |
+| La instancia no responde después de encenderla | El laboratorio de AWS la apaga solo: enciéndela desde la consola. La IP elástica no cambia; espera 1 o 2 minutos a que arranquen los servicios. |
+| Advertencia `security.W009` en `check --deploy` | `SECRET_KEY` débil o de desarrollo: genera una nueva (B5 y Parte E). |
 
 ---
 
@@ -525,5 +749,6 @@ La guía debe probarla una persona distinta de quien la escribió.
 |---|---|---|---|
 | A. Local | Ignacio Figueroa (caso CM-007, siguiendo la guía al pie de la letra) | 26-11-2026 | Aprobada en Linux (EC2, carpeta, entorno y base nuevos): `pip install`, `migrate`, `crear_roles`, `createsuperuser`, datos de ejemplo y demo, `check` sin advertencias, ingreso con el superusuario y 818 pruebas OK en 34 s. Incidencia: esta sección decía 691 pruebas (DEF-19, corregido). `importar_organizaciones` no se ejecutó porque la planilla no está en el repositorio. Pendiente: que la pruebe una persona distinta del autor y en Windows. |
 | B. Servidor nuevo | | | |
+| B8. Verificación del servidor en uso | Ignacio Figueroa | 11-12-2026 | Aprobada desde fuera de AWS y por SSH en modo lectura: login 200, `/admin/` y `/media/` 404, `/phpmyadmin/` no accesible, Swagger 200, `/api/yo/` sin token 401, HTTP → 301 a HTTPS, cabeceras de seguridad presentes, servicios activos, 0 migraciones pendientes (commit `852a640`) y certificado vigente hasta el 22-02-2027. Observaciones para el plan de mantención: sin memoria de intercambio y sin respaldo automático. |
 | C. Actualización | Ignacio Figueroa | 25-11-2026 | Despliegue del commit `1a9b883` (PR #30) con respaldo previo `evaluacion_db_pre_pr30_20261125_130201.sql`. |
 | D. Respaldo y restauración | Ignacio Figueroa (caso CM-008) | 26-11-2026 | Aprobada: «Dump completed», restauración sin errores en `restauracion_prueba`, 44 tablas y 4.319 registros idénticos a la base original; base de prueba eliminada. |

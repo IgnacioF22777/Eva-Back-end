@@ -591,10 +591,13 @@ python manage.py test --settings=config.settings_pruebas
 
 ### Último resultado registrado
 
-**824 pruebas OK** (tras los PR #37 y #38, más CP-SEG-009: Swagger documenta el 401 en las rutas protegidas):
+**965 pruebas OK** en `main` (integración EVA 4, PR #50). Con los PR #51
+(pruebas OWASP) y #52 (validación de cálculos), pendientes de fusión, son 1010:
 
 | Fecha | Entorno | Resultado |
 |---|---|---|
+| 11-12-2026 | Equipo local: SQLite en memoria, Python 3.13, `main` (`852a640`) combinado con los PR #51 y #52 | 1010 OK, sin migraciones faltantes |
+| 08-12-2026 | Equipo local: SQLite en memoria, Python 3.13, integración EVA 4 (PR #50) | 965 OK |
 | 30-11-2026 | Equipo local: SQLite en memoria, Python 3.13 (`--settings=config.settings_pruebas`), con CP-SEG-009 | 824 OK, sin pruebas omitidas |
 | 30-11-2026 | Equipo local: SQLite en memoria, Python 3.13, commit `92c97c7` | 823 OK, sin pruebas omitidas |
 | 26-11-2026 | Servidor AWS EC2: MariaDB 10.5, Python 3.13 (`python manage.py test`), commit `1a9b883` | 818 OK en 241 s, sin pruebas omitidas |
@@ -712,7 +715,12 @@ actual y se proponen como trabajo futuro:
   colaborador de la matriz no está implementado y el máximo de 3
   felicitaciones se cubre con el tope de 120 %.
 - **Respaldos**: se respalda la base antes de cada despliegue, pero el
-  respaldo periódico no está automatizado.
+  respaldo periódico no está automatizado. La guía de instalación (Parte D2)
+  deja listo el respaldo diario con `systemd`.
+- **Base de datos**: MariaDB 10.5 dejó de recibir parches de seguridad el
+  24-06-2025. La migración a MariaDB 11.4 (soporte hasta mayo de 2029) está
+  planificada en el [plan de mantención](docs/PLAN_MANTENCION_Y_TRANSFERENCIA.md),
+  sección 7.
 
 ## Despliegue en AWS
 
@@ -730,7 +738,14 @@ actual y se proponen como trabajo futuro:
   (3306) y Gunicorn (socket Unix) no se exponen.
 - Despliegue validado con respaldo previo de la base, migraciones, recolección
   de estáticos y reinicio de Gunicorn.
-- Último despliegue: 30-11-2026, `main` con el PR #39 (CP-SEG-009: Swagger
+- Último despliegue: 08-12-2026, integración EVA 4 (PR #50, commit
+  `852a640`), con las migraciones `actividadesAPP 0003` y `tubo_gestionAPP
+  0008` a `0010` y respaldo completo previo (base, código, evidencias y
+  configuración, con sumas SHA-256). Revisado el 11-12-2026: servicios
+  activos, 0 migraciones pendientes y certificado vigente hasta el
+  22-02-2027. El historial de despliegues y mantenciones está en el
+  [plan de mantención](docs/PLAN_MANTENCION_Y_TRANSFERENCIA.md), sección 14.
+- Despliegue del 30-11-2026: `main` con el PR #39 (CP-SEG-009: Swagger
   documenta el `401` en las rutas protegidas), con respaldo previo de la base.
   Antes de desplegar se verificó por SSH que el servidor estaba en el commit
   `92c97c7` (PR #38 de rediseño de la interfaz), con Gunicorn, Nginx y
@@ -761,7 +776,7 @@ actual y se proponen como trabajo futuro:
 | `atencionSocialAPP` | Tipos de atención social (RC-05) |
 | `templates/`, `static/` | Plantillas Django y Bootstrap |
 | `tools/` | Prueba de estrés (`prueba_estres.py`) |
-| `docs/` | [Guía de instalación](docs/GUIA_INSTALACION.md), [demostración y limpieza](docs/DEMOSTRACION_Y_LIMPIEZA.md) y diagrama de despliegue en AWS |
+| `docs/` | [Guía de instalación](docs/GUIA_INSTALACION.md), [plan de mantención y transferencia](docs/PLAN_MANTENCION_Y_TRANSFERENCIA.md), [diagramas](docs/diagramas/README.md) (despliegue en AWS, inicio de sesión de SGR Móvil y flujo de cambios) y [demostración y limpieza](docs/DEMOSTRACION_Y_LIMPIEZA.md) |
 
 ## Equipo (Proyecto Integrado)
 

@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="1060" viewBox="0 0 1640 1060" font-family="Segoe UI, Arial, Helvetica, sans-serif" role="img" aria-label="Diagrama de despliegue del SGR en AWS">
+<title>Diagrama de despliegue del SGR en AWS</title>
+<defs>
+<marker id="punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#37474F"/></marker>
+<marker id="punta-abierta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#37474F" stroke-width="1.6"/></marker>
+</defs>
+<rect width="1640" height="1060" fill="#FFFFFF"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#263238" text-anchor="start">Diagrama de despliegue (vista física) — SGR en AWS</text>
+<text x="30" y="64" font-size="13" font-weight="normal" fill="#607D8B" text-anchor="start">Estado verificado en el servidor el 11-12-2026 · rama main en el commit 852a640 (integración EVA 4)</text>
+<rect x="1330" y="12" width="260" height="84" rx="8" fill="#F6F8FA" stroke="#24292F" stroke-width="1.5"/>
+<text x="1460.0" y="40.7" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">GitHub</text>
+<text x="1460.0" y="59.7" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">repositorio Eva-Back-end</text>
+<text x="1460.0" y="77.2" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">Actions: pruebas en cada PR</text>
+<rect x="30" y="255" width="200" height="80" rx="8" fill="#FFFFFF" stroke="#607D8B" stroke-width="1.5"/>
+<text x="130.0" y="281.7" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">Usuarios del SGR</text>
+<text x="130.0" y="300.7" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">navegador web</text>
+<text x="130.0" y="318.2" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">(3 perfiles)</text>
+<rect x="30" y="355" width="200" height="80" rx="8" fill="#FFFFFF" stroke="#607D8B" stroke-width="1.5"/>
+<text x="130.0" y="381.7" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">SGR Móvil</text>
+<text x="130.0" y="400.7" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">aplicación Android</text>
+<text x="130.0" y="418.2" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">(repositorio aparte)</text>
+<rect x="30" y="455" width="200" height="70" rx="8" fill="#FFFFFF" stroke="#607D8B" stroke-width="1.5"/>
+<text x="130.0" y="485.4" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">sslip.io (DNS)</text>
+<text x="130.0" y="504.4" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">nombre gratuito del sitio</text>
+<rect x="30" y="550" width="200" height="80" rx="8" fill="#FFFFFF" stroke="#607D8B" stroke-width="1.5"/>
+<text x="130.0" y="585.4" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">Let&#x27;s Encrypt</text>
+<text x="130.0" y="604.4" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">autoridad certificadora</text>
+<rect x="30" y="865" width="200" height="80" rx="8" fill="#FFFFFF" stroke="#607D8B" stroke-width="1.5"/>
+<text x="130.0" y="891.7" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">Equipo del proyecto</text>
+<text x="130.0" y="910.7" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">desarrollo y</text>
+<text x="130.0" y="928.2" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">administración</text>
+<rect x="380" y="120" width="1240" height="920" rx="12" fill="#F5F8FC" stroke="#7F93AD" stroke-width="1.5"/>
+<text x="398" y="143" font-size="13" font-weight="bold" fill="#34495E" text-anchor="start">AWS · región us-east-1 (zona us-east-1d) · VPC por defecto · subred pública</text>
+<rect x="400" y="156" width="1200" height="868" rx="10" fill="none" stroke="#E67E22" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="418" y="178" font-size="12" font-weight="normal" fill="#A04000" text-anchor="start">Grupo de seguridad launch-wizard-1 · abiertos: 22 (SSH), 80 (HTTP, redirige) y 443 (HTTPS) · cerrados: 3306 y el socket de Gunicorn</text>
+<rect x="420" y="192" width="1160" height="816" rx="10" fill="#FFFFFF" stroke="#2C3E50" stroke-width="1.8"/>
+<text x="438" y="215" font-size="13" font-weight="bold" fill="#2C3E50" text-anchor="start">Instancia EC2 t3.micro · i-0f23821287dc77046 · Amazon Linux 2023.12 · IP elástica 44.217.180.71</text>
+<text x="438" y="234" font-size="12" font-weight="normal" fill="#546E7A" text-anchor="start">2 vCPU · 1 GiB de RAM, sin memoria de intercambio · disco de 8 GB (38 % usado)</text>
+<rect x="450" y="260" width="340" height="160" rx="8" fill="#E3F2FD" stroke="#1E88E5" stroke-width="1.5"/>
+<text x="462" y="300.4" font-size="13" font-weight="bold" fill="#263238" text-anchor="start">Nginx 1.30.4</text>
+<text x="462" y="319.4" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="start">Puerto 80: redirige (301) a HTTPS</text>
+<text x="462" y="336.9" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="start">Puerto 443: TLS (Let&#x27;s Encrypt) y HTTP/2</text>
+<text x="462" y="354.4" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="start">/static/ → staticfiles/</text>
+<text x="462" y="371.9" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="start">/ → socket de Gunicorn</text>
+<text x="462" y="389.4" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="start">Archivos de hasta 30 MB</text>
+<rect x="450" y="455" width="64" height="12" rx="3" fill="#FAFAFA" stroke="#90A4AE" stroke-width="1.4"/>
+<rect x="450" y="463" width="200" height="44" rx="4" fill="#FAFAFA" stroke="#90A4AE" stroke-width="1.4"/>
+<text x="550.0" y="480.5" font-size="12.5" font-weight="bold" fill="#263238" text-anchor="middle">staticfiles/</text>
+<text x="550.0" y="499.0" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">archivos estáticos</text>
+<rect x="450" y="545" width="340" height="90" rx="8" fill="#F3E5F5" stroke="#8E24AA" stroke-width="1.5"/>
+<text x="620.0" y="576.7" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">certbot-renew.timer</text>
+<text x="620.0" y="595.7" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">Renueva el certificado (vence 22-02-2027)</text>
+<text x="620.0" y="613.2" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">y recarga Nginx</text>
+<rect x="450" y="700" width="340" height="90" rx="8" fill="#FFF8E1" stroke="#F9A825" stroke-width="1.5"/>
+<text x="620.0" y="731.7" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">phpMyAdmin (PHP-FPM)</text>
+<text x="620.0" y="750.7" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">Solo desde 127.0.0.1:</text>
+<text x="620.0" y="768.2" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">se usa por un túnel SSH</text>
+<rect x="450" y="860" width="340" height="90" rx="8" fill="#ECEFF1" stroke="#546E7A" stroke-width="1.5"/>
+<text x="620.0" y="891.7" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">OpenSSH · puerto 22</text>
+<text x="620.0" y="910.7" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">Usuario ec2-user con llave .pem</text>
+<text x="620.0" y="928.2" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">despliegue y administración</text>
+<polyline points="550,420 550,455" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<polyline points="730,545 730,422" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<text x="738" y="488" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="start">recarga</text>
+<polyline points="620,860 620,792" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<text x="628" y="830" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="start">túnel SSH</text>
+<rect x="900" y="260" width="420" height="430" rx="8" fill="#E8F5E9" stroke="#43A047" stroke-width="1.5"/>
+<text x="916" y="284" font-size="13" font-weight="bold" fill="#263238" text-anchor="start">Gunicorn 23.0.0 · 3 workers</text>
+<text x="916" y="302" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="start">servicio systemd gunicorn.service</text>
+<rect x="918" y="318" width="384" height="356" rx="6" fill="#FFFFFF" stroke="#81C784" stroke-width="1.5"/>
+<text x="932" y="340" font-size="12.5" font-weight="bold" fill="#263238" text-anchor="start">Django 5.2.19 LTS · Python 3.13.15 (venv313)</text>
+<text x="932" y="358" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="start">API REST: DRF + Simple JWT · Swagger en /api/swagger/</text>
+<rect x="932" y="372" width="172" height="30" rx="5" fill="#C8E6C9" stroke="#A5D6A7" stroke-width="1"/>
+<text x="1018" y="391.5" font-size="10.5" font-weight="bold" fill="#263238" text-anchor="middle">apiAPP</text>
+<rect x="1116" y="372" width="172" height="30" rx="5" fill="#F1F8E9" stroke="#A5D6A7" stroke-width="1"/>
+<text x="1202" y="391.5" font-size="10.5" font-weight="normal" fill="#263238" text-anchor="middle">actividadesAPP</text>
+<rect x="932" y="408" width="172" height="30" rx="5" fill="#F1F8E9" stroke="#A5D6A7" stroke-width="1"/>
+<text x="1018" y="427.5" font-size="10.5" font-weight="normal" fill="#263238" text-anchor="middle">alertasAPP</text>
+<rect x="1116" y="408" width="172" height="30" rx="5" fill="#F1F8E9" stroke="#A5D6A7" stroke-width="1"/>
+<text x="1202" y="427.5" font-size="10.5" font-weight="normal" fill="#263238" text-anchor="middle">atencionSocialAPP</text>
+<rect x="932" y="444" width="172" height="30" rx="5" fill="#F1F8E9" stroke="#A5D6A7" stroke-width="1"/>
+<text x="1018" y="463.5" font-size="10.5" font-weight="normal" fill="#263238" text-anchor="middle">beneficiosAPP</text>
+<rect x="1116" y="444" width="172" height="30" rx="5" fill="#F1F8E9" stroke="#A5D6A7" stroke-width="1"/>
+<text x="1202" y="463.5" font-size="10.5" font-weight="normal" fill="#263238" text-anchor="middle">comunidadAPP</text>
+<rect x="932" y="480" width="172" height="30" rx="5" fill="#F1F8E9" stroke="#A5D6A7" stroke-width="1"/>
+<text x="1018" y="499.5" font-size="10.5" font-weight="normal" fill="#263238" text-anchor="middle">delegacionesAPP</text>
+<rect x="1116" y="480" width="172" height="30" rx="5" fill="#F1F8E9" stroke="#A5D6A7" stroke-width="1"/>
+<text x="1202" y="499.5" font-size="10.5" font-weight="normal" fill="#263238" text-anchor="middle">emergenciasTerritorialesAPP</text>
+<rect x="932" y="516" width="172" height="30" rx="5" fill="#F1F8E9" stroke="#A5D6A7" stroke-width="1"/>
+<text x="1018" y="535.5" font-size="10.5" font-weight="normal" fill="#263238" text-anchor="middle">matrizAPP</text>
+<rect x="1116" y="516" width="172" height="30" rx="5" fill="#F1F8E9" stroke="#A5D6A7" stroke-width="1"/>
+<text x="1202" y="535.5" font-size="10.5" font-weight="normal" fill="#263238" text-anchor="middle">oficinaPartesAPP</text>
+<rect x="932" y="552" width="172" height="30" rx="5" fill="#F1F8E9" stroke="#A5D6A7" stroke-width="1"/>
+<text x="1018" y="571.5" font-size="10.5" font-weight="normal" fill="#263238" text-anchor="middle">organizacionesAPP</text>
+<rect x="1116" y="552" width="172" height="30" rx="5" fill="#F1F8E9" stroke="#A5D6A7" stroke-width="1"/>
+<text x="1202" y="571.5" font-size="10.5" font-weight="normal" fill="#263238" text-anchor="middle">puntajeEquipoAPP</text>
+<rect x="932" y="588" width="172" height="30" rx="5" fill="#F1F8E9" stroke="#A5D6A7" stroke-width="1"/>
+<text x="1018" y="607.5" font-size="10.5" font-weight="normal" fill="#263238" text-anchor="middle">reportesCiudadanosAPP</text>
+<rect x="1116" y="588" width="172" height="30" rx="5" fill="#F1F8E9" stroke="#A5D6A7" stroke-width="1"/>
+<text x="1202" y="607.5" font-size="10.5" font-weight="normal" fill="#263238" text-anchor="middle">seguridadAPP</text>
+<rect x="932" y="624" width="172" height="30" rx="5" fill="#F1F8E9" stroke="#A5D6A7" stroke-width="1"/>
+<text x="1018" y="643.5" font-size="10.5" font-weight="normal" fill="#263238" text-anchor="middle">sgr_maestrosAPP</text>
+<rect x="1116" y="624" width="172" height="30" rx="5" fill="#F1F8E9" stroke="#A5D6A7" stroke-width="1"/>
+<text x="1202" y="643.5" font-size="10.5" font-weight="normal" fill="#263238" text-anchor="middle">tubo_gestionAPP</text>
+<polyline points="790,340 900,340" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<text x="845" y="318" font-size="10.5" font-weight="normal" fill="#546E7A" text-anchor="middle">socket Unix</text>
+<text x="845" y="331" font-size="10.5" font-weight="normal" fill="#546E7A" text-anchor="middle">Eva-Back-end.sock</text>
+<path d="M900,756 L900,914 A210.0,16 0 0 0 1320,914 L1320,756" fill="#FFF3E0" stroke="#FB8C00" stroke-width="1.5"/>
+<ellipse cx="1110.0" cy="756" rx="210.0" ry="16" fill="#FFF3E0" stroke="#FB8C00" stroke-width="1.5"/>
+<text x="1110.0" y="820.9" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">MariaDB 10.5.29</text>
+<text x="1110.0" y="839.9" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">127.0.0.1:3306 (no expuesto a internet)</text>
+<text x="1110.0" y="857.4" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">base de datos evaluacion_db</text>
+<text x="1110.0" y="874.9" font-size="11.5" font-weight="normal" fill="#C62828" text-anchor="middle">sin soporte de seguridad desde el 24-06-2025</text>
+<polyline points="1110,690 1110,740" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<text x="1120" y="720" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="start">mysqlclient · :3306</text>
+<polyline points="790,772 900,772" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<text x="845" y="764" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">SQL</text>
+<rect x="1360" y="260" width="64" height="12" rx="3" fill="#FAFAFA" stroke="#90A4AE" stroke-width="1.4"/>
+<rect x="1360" y="268" width="200" height="84" rx="4" fill="#FAFAFA" stroke="#90A4AE" stroke-width="1.4"/>
+<text x="1460.0" y="297.0" font-size="12.5" font-weight="bold" fill="#263238" text-anchor="middle">~/Eva-Back-end</text>
+<text x="1460.0" y="315.5" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">repositorio Git (main)</text>
+<text x="1460.0" y="332.5" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">commit 852a640</text>
+<rect x="1360" y="390" width="64" height="12" rx="3" fill="#FAFAFA" stroke="#90A4AE" stroke-width="1.4"/>
+<rect x="1360" y="398" width="200" height="58" rx="4" fill="#FAFAFA" stroke="#90A4AE" stroke-width="1.4"/>
+<text x="1460.0" y="422.5" font-size="12.5" font-weight="bold" fill="#263238" text-anchor="middle">.env (permisos 600)</text>
+<text x="1460.0" y="441.0" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">configuración y secretos</text>
+<rect x="1360" y="490" width="64" height="12" rx="3" fill="#FAFAFA" stroke="#90A4AE" stroke-width="1.4"/>
+<rect x="1360" y="498" width="200" height="58" rx="4" fill="#FAFAFA" stroke="#90A4AE" stroke-width="1.4"/>
+<text x="1460.0" y="522.5" font-size="12.5" font-weight="bold" fill="#263238" text-anchor="middle">media/</text>
+<text x="1460.0" y="541.0" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">evidencias subidas</text>
+<rect x="1360" y="740" width="64" height="12" rx="3" fill="#FAFAFA" stroke="#90A4AE" stroke-width="1.4"/>
+<rect x="1360" y="748" width="200" height="182" rx="4" fill="#FAFAFA" stroke="#90A4AE" stroke-width="1.4"/>
+<text x="1460.0" y="800.5" font-size="12.5" font-weight="bold" fill="#263238" text-anchor="middle">Respaldos</text>
+<text x="1460.0" y="819.0" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">~/backups</text>
+<text x="1460.0" y="836.0" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">~/respaldos_sgr/&lt;fecha&gt;</text>
+<text x="1460.0" y="853.0" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">manuales, antes de cada</text>
+<text x="1460.0" y="870.0" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">despliegue; guardados</text>
+<text x="1460.0" y="887.0" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">solo en esta instancia</text>
+<polyline points="1460,96 1460,258" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<text x="1468" y="147" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="start">git pull (despliegue)</text>
+<polyline points="1320,423 1360,423" fill="none" stroke="#37474F" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#punta)"/>
+<polyline points="1320,523 1360,523" fill="none" stroke="#37474F" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#punta)"/>
+<polyline points="1320,835 1360,835" fill="none" stroke="#37474F" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#punta)"/>
+<text x="1340" y="827" font-size="9.5" font-weight="normal" fill="#546E7A" text-anchor="middle">dump</text>
+<polyline points="1460,556 1460,738" fill="none" stroke="#37474F" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#punta)"/>
+<text x="1468" y="650" font-size="10.5" font-weight="normal" fill="#546E7A" text-anchor="start">tar.gz</text>
+<polyline points="230,295 450,295" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<text x="240" y="286" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="start">HTTPS 443</text>
+<text x="240" y="311" font-size="10.5" font-weight="normal" fill="#546E7A" text-anchor="start">44-217-180-71.sslip.io</text>
+<polyline points="230,395 450,395" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<text x="240" y="386" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="start">HTTPS 443 · API + JWT</text>
+<polyline points="230,490 420,490" fill="none" stroke="#37474F" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#punta)"/>
+<text x="240" y="481" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="start">nombre → IP elástica</text>
+<polyline points="230,590 450,590" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<text x="240" y="581" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="start">certificado</text>
+<text x="240" y="606" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="start">(valida por :80)</text>
+<polyline points="230,905 450,905" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<text x="240" y="896" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="start">SSH · llave .pem</text>
+<polyline points="30,990 70,990" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<text x="78" y="994" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="start">comunicación</text>
+<polyline points="30,1014 70,1014" fill="none" stroke="#37474F" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#punta)"/>
+<text x="78" y="1018" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="start">lectura, copia o resolución</text>
+</svg>
