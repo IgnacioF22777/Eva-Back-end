@@ -16,14 +16,14 @@ class PruebasSesion(PruebaNavegador):
         self.esperar_ruta("/seguridad/panel/administrativo/")
         usuario = self.texto(".sgr-usuario")
         self.assertIn("Alicia Administrativa", usuario)
-        self.assertIn("Perfil: Administrativo", usuario)
+        self.assertIn("Perfil: Funcionario", usuario)
         self.assertEqual(self.errores_de_consola(), [])
 
     def test_cp_e2e_002_login_con_correo(self):
         self.iniciar_sesion(CORREO_SUPERVISOR)
 
         self.esperar_ruta("/seguridad/panel/supervisor/")
-        self.assertIn("Perfil: Supervisor", self.texto(".sgr-usuario"))
+        self.assertIn("Perfil: Coordinador", self.texto(".sgr-usuario"))
 
     def test_cp_e2e_003_clave_incorrecta_muestra_el_error_y_no_abre_sesion(self):
         self.iniciar_sesion(RUT_ADMINISTRATIVO, clave="clave-incorrecta")

@@ -409,7 +409,7 @@ class PruebasSeguridad(TestCase):
             reverse("seguridad:rol_lista"), {"q": "auditor"}
         )
         self.assertContains(respuesta, "Auditor externo")
-        self.assertNotContains(respuesta, "<strong>Supervisor</strong>")
+        self.assertNotContains(respuesta, "<strong>Coordinador</strong>")
 
     def test_listado_solo_ofrece_eliminar_roles_libres(self):
         self.client.force_login(self.admin)

@@ -10,6 +10,8 @@ from django.contrib.auth.models import Group, Permission
 # Administrador: acceso total.
 # Supervisor: supervisión y gestión.
 # Administrativo: consulta y registro operativo.
+# En pantalla, Supervisor se muestra como «Coordinador» y Administrativo como
+# «Funcionario» (seguridadAPP/perfiles.py, ETIQUETAS).
 
 APPS_CON_PERMISOS = [
     "auth",

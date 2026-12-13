@@ -157,7 +157,7 @@
                             {% elif registro.registrado_por_id == request.user.id %}
                                 <span class="small text-muted">
                                     Usted cargó este registro a nombre del funcionario:
-                                    lo verifica otro Supervisor o el Administrador.
+                                    lo verifica otro Coordinador o el Administrador.
                                 </span>
                             {% else %}
                             <form method="POST" action="{% url 'actividades:verificar' registro.pk %}" class="d-flex flex-column gap-1">

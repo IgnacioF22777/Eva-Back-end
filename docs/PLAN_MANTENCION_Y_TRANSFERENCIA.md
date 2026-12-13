@@ -303,10 +303,10 @@ Contenido de la capacitación por perfil:
 - **Administrador**: usuarios y perfiles, cargos, períodos, catálogo de
   actividades, metas y asignaciones, configuración de la matriz (bonos,
   descuentos y tope) y cierre de períodos.
-- **Supervisor (delegado)**: verificación de actividades, ausencias,
+- **Coordinador (delegado)**: verificación de actividades, ausencias,
   felicitaciones y reclamos, tubo de seguimiento, puntaje del equipo y
   semáforo, registro a nombre de un funcionario.
-- **Administrativo**: registro diario de actividades y evidencias, «Mi
+- **Funcionario**: registro diario de actividades y evidencias, «Mi
   matriz», tubo de seguimiento y uso de SGR Móvil.
 
 ### 12.3 Criterios de aceptación

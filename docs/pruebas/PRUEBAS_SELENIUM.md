@@ -40,7 +40,7 @@ aparece en pantalla.
 | CP-E2E-026 | Una evidencia en un formato no permitido (.txt) se rechaza y no se guarda nada. |
 | CP-E2E-030 | El Administrador crea un trimestre dentro del período anual. |
 | CP-E2E-031 | Un período cuyas fechas se cruzan con otro se rechaza con un mensaje (H-02). |
-| CP-E2E-032 | El Supervisor ve los períodos, pero no tiene el botón ni la página para crearlos. |
+| CP-E2E-032 | El Coordinador ve los períodos, pero no tiene el botón ni la página para crearlos. |
 
 ## Requisitos
 

@@ -151,7 +151,7 @@ class RegistroActividadForm(forms.ModelForm):
                     help_text=(
                         "Elija al funcionario de la delegación que realizó la gestión: "
                         "le aparecerá en «Mis actividades» y quedará registrado que usted "
-                        "la cargó. Usted no podrá verificarla; la verifica otro Supervisor "
+                        "la cargó. Usted no podrá verificarla; la verifica otro Coordinador "
                         "o el Administrador."
                     ),
                     widget=forms.Select(attrs={"class": "form-select"}),
