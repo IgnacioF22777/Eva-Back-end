@@ -13,7 +13,7 @@ Tubo de Gestión
         <h2 class="h4 mb-1">Mantención de compromisos</h2>
         <p class="text-muted mb-0">
             Crear, buscar, editar, dar de baja y reactivar compromisos.
-            El Supervisor asigna y el Administrativo registra avances.
+            El Coordinador asigna y el Funcionario registra avances.
         </p>
     </div>
 
@@ -226,7 +226,7 @@ Tubo de Gestión
 
                                 {% comment %}
                                 Un compromiso sin delegación solo lo edita o da de baja el
-                                Administrador; el Supervisor solo puede asignarlo (T1).
+                                Administrador; el Coordinador solo puede asignarlo (T1).
                                 {% endcomment %}
                                 {% if compromiso.delegacion_id or perfil_actual == "Administrador" %}
                                 {% if perms.tubo_gestionAPP.change_compromiso %}

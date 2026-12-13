@@ -13,7 +13,7 @@ from delegacionesAPP.models import Delegacion
 from tubo_gestionAPP.validadores import validar_rut_chileno
 
 from .models import Cargo, PerfilUsuario, normalizar_rut
-from .perfiles import ADMINISTRADOR
+from .perfiles import ADMINISTRADOR, ETIQUETAS, nombre_perfil
 from .roles import APPS_CON_PERMISOS, PERFILES
 
 
@@ -76,6 +76,12 @@ class LoginForm(AuthenticationForm):
 # FORMULARIO 2: USUARIOS (CREAR Y EDITAR)
 # ============================================================
 
+class RolesField(forms.ModelMultipleChoiceField):
+
+    def label_from_instance(self, grupo):
+        return nombre_perfil(grupo.name)
+
+
 class UsuarioForm(forms.ModelForm):
 
     rut = forms.CharField(
@@ -93,7 +99,7 @@ class UsuarioForm(forms.ModelForm):
         required=False,
         empty_label="Sin delegación asignada",
         help_text=(
-            "Obligatoria para Supervisor y Administrativo: solo verán y "
+            "Obligatoria para Coordinador y Funcionario: solo verán y "
             "operarán los compromisos de esta delegación."
         ),
         widget=forms.Select(attrs={
@@ -111,7 +117,7 @@ class UsuarioForm(forms.ModelForm):
         })
     )
 
-    groups = forms.ModelMultipleChoiceField(
+    groups = RolesField(
         label="Roles",
         queryset=Group.objects.all(),
         widget=forms.CheckboxSelectMultiple(attrs={
@@ -292,7 +298,7 @@ class UsuarioForm(forms.ModelForm):
         if not perfiles:
             raise forms.ValidationError(
                 "Debe asignar al menos uno de los perfiles: "
-                + ", ".join(PERFILES) + "."
+                + ", ".join(nombre_perfil(p) for p in PERFILES) + "."
             )
 
         return grupos
@@ -330,7 +336,8 @@ class UsuarioForm(forms.ModelForm):
             ):
                 self.add_error(
                     "delegacion",
-                    f"El perfil {perfil} debe tener una delegación asignada."
+                    f"El perfil {nombre_perfil(perfil)} debe tener una "
+                    "delegación asignada."
                 )
 
         password1 = cleaned_data.get("password1")
@@ -487,10 +494,24 @@ class RolForm(forms.ModelForm):
             "codename",
         )
 
-    def clean_name(self):
-        nombre = self.cleaned_data["name"].strip()
+        # Los perfiles base se muestran con su nombre visible y no se
+        # renombran: los permisos y la API dependen del nombre del grupo.
+        if self.es_perfil_base:
+            self.initial["name"] = nombre_perfil(self.instance.name)
+            self.fields["name"].disabled = True
 
-        if Group.objects.exclude(
+    @property
+    def es_perfil_base(self):
+        return self.instance.pk is not None and self.instance.name in PERFILES
+
+    def clean_name(self):
+        if self.es_perfil_base:
+            return self.instance.name
+
+        nombre = self.cleaned_data["name"].strip()
+        reservados = {etiqueta.lower() for etiqueta in ETIQUETAS.values()}
+
+        if nombre.lower() in reservados or Group.objects.exclude(
             pk=self.instance.pk
         ).filter(
             name__iexact=nombre

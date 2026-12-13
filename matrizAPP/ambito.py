@@ -31,7 +31,7 @@ FUERA_DE_AMBITO = (
 )
 
 SOLO_DELEGADO = (
-    "Solo el delegado (perfil Supervisor) de la delegación puede registrar "
+    "Solo el delegado (perfil Coordinador) de la delegación puede registrar "
     "ausencias, felicitaciones y reclamos."
 )
 

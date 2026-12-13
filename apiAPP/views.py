@@ -658,8 +658,8 @@ def obtener_compromiso(request, pk):
     tags=["Compromisos"],
     summary="Listar compromisos",
     description=(
-        "Administrador: todos. Supervisor: los de su delegación y los sin "
-        "asignar. Administrativo: solo los de su delegación."
+        "Administrador: todos. Coordinador: los de su delegación y los sin "
+        "asignar. Funcionario: solo los de su delegación."
     ),
     parameters=[
         PARAM_ESTADO,

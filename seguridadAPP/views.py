@@ -30,8 +30,10 @@ from tubo_gestionAPP.validadores import (
 from .perfiles import (
     ADMINISTRADOR,
     ADMINISTRATIVO,
+    ETIQUETAS,
     PERFILES,
     SUPERVISOR,
+    nombre_perfil,
     perfil_de,
     perfil_requerido,
 )
@@ -470,7 +472,15 @@ def rol_lista(request):
     ).order_by("name")
 
     if busqueda:
-        roles = roles.filter(name__icontains=busqueda)
+        # Se busca por el nombre que se ve en pantalla.
+        visibles = [
+            grupo for grupo, etiqueta in ETIQUETAS.items()
+            if busqueda.lower() in etiqueta.lower()
+        ]
+        roles = roles.filter(
+            Q(name__in=visibles)
+            | (Q(name__icontains=busqueda) & ~Q(name__in=PERFILES))
+        )
 
     return render(
         request,
@@ -532,7 +542,7 @@ def rol_editar(request, pk):
         "seguridad/rol_form.html",
         {
             "form": form,
-            "titulo": f"Editar rol: {rol.name}",
+            "titulo": f"Editar rol: {nombre_perfil(rol.name)}",
         }
     )
 
@@ -548,7 +558,7 @@ def rol_eliminar(request, pk):
     if rol.name in PERFILES:
         messages.error(
             request,
-            f"El rol '{rol.name}' es un perfil base del sistema y no "
+            f"El rol '{nombre_perfil(rol.name)}' es un perfil base del sistema y no "
             "puede eliminarse."
         )
         return redirect("seguridad:rol_lista")

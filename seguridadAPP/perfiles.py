@@ -6,14 +6,17 @@ from django.core.exceptions import PermissionDenied
 from .roles import PERFILES
 
 
+# Identificadores internos. Son los nombres de los grupos en la base, los que
+# usan los permisos y los que devuelve la API (/api/yo/): no se cambian.
 ADMINISTRADOR = "Administrador"
 SUPERVISOR = "Supervisor"
 ADMINISTRATIVO = "Administrativo"
 
+# Nombre que ve la persona en las pantallas (guía del cliente, sección 3).
 ETIQUETAS = {
     ADMINISTRADOR: "Administrador",
-    SUPERVISOR: "Supervisor",
-    ADMINISTRATIVO: "Administrativo",
+    SUPERVISOR: "Coordinador",
+    ADMINISTRATIVO: "Funcionario",
 }
 
 DESCRIPCIONES = {
@@ -21,6 +24,11 @@ DESCRIPCIONES = {
     SUPERVISOR: "Supervisión operativa y catálogos",
     ADMINISTRATIVO: "Consulta y registro de información",
 }
+
+
+def nombre_perfil(nombre):
+    """Nombre visible de un grupo. Los roles adicionales no cambian."""
+    return ETIQUETAS.get(nombre, nombre)
 
 
 def perfil_de(usuario):

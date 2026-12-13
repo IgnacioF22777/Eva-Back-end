@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load perfiles_sgr %}
 
 {% block title %}Roles - SGR{% endblock %}
 
@@ -74,7 +75,7 @@ Roles y Permisos
                     {% for rol in roles %}
 
                     <tr>
-                        <td><strong>{{ rol.name }}</strong></td>
+                        <td><strong>{{ rol.name|nombre_perfil }}</strong></td>
 
                         <td>{{ rol.total_usuarios }}</td>
 

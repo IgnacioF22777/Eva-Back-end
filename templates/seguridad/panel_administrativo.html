@@ -1,9 +1,9 @@
 {% extends 'base.html' %}
 
-{% block title %}Panel Administrativo - SGR{% endblock %}
+{% block title %}Panel Funcionario - SGR{% endblock %}
 
 {% block header %}
-Panel Administrativo
+Panel de Funcionario
 {% endblock %}
 
 {% block content %}
@@ -16,7 +16,7 @@ Panel Administrativo
         </p>
     </div>
 
-    <span class="badge bg-secondary fs-6">Administrativo</span>
+    <span class="badge bg-secondary fs-6">{{ perfil_etiqueta }}</span>
 </div>
 
 {% include 'seguridad/_mensajes.html' %}

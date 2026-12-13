@@ -275,7 +275,7 @@ def registrar_avance(
             if not compromiso.asignaciones.filter(activo=True).exists():
                 raise ValidationError(
                     "El compromiso no tiene una asignación vigente. "
-                    "Solicite al Supervisor que lo asigne antes de "
+                    "Solicite al Coordinador que lo asigne antes de "
                     "registrar avances."
                 )
 

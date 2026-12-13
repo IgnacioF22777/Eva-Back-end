@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load perfiles_sgr %}
 
 {% block title %}Panel Administrador - SGR{% endblock %}
 
@@ -133,7 +134,7 @@ Panel de Administrador
             <div class="card-body">
                 {% for grupo in usuarios_por_perfil %}
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <span class="fw-semibold">{{ grupo.name }}</span>
+                        <span class="fw-semibold">{{ grupo.name|nombre_perfil }}</span>
                         <span class="badge bg-primary rounded-pill">{{ grupo.total }}</span>
                     </div>
                 {% empty %}

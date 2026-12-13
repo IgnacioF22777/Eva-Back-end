@@ -1,9 +1,9 @@
 {% extends 'base.html' %}
 
-{% block title %}Panel Supervisor - SGR{% endblock %}
+{% block title %}Panel Coordinador - SGR{% endblock %}
 
 {% block header %}
-Panel de Supervisor
+Panel de Coordinador
 {% endblock %}
 
 {% block content %}
@@ -20,7 +20,7 @@ Panel de Supervisor
         </p>
     </div>
 
-    <span class="badge bg-primary fs-6">Supervisor</span>
+    <span class="badge bg-primary fs-6">{{ perfil_etiqueta }}</span>
 </div>
 
 {% include 'seguridad/_mensajes.html' %}

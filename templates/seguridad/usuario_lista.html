@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load perfiles_sgr %}
 
 {% block title %}Usuarios - SGR{% endblock %}
 
@@ -44,7 +45,7 @@ Administración de Usuarios
             {% for rol in roles %}
                 <option value="{{ rol.pk }}"
                         {% if rol_seleccionado == rol.pk|stringformat:"s" %}selected{% endif %}>
-                    {{ rol.name }}
+                    {{ rol.name|nombre_perfil }}
                 </option>
             {% endfor %}
         </select>
@@ -106,7 +107,7 @@ Administración de Usuarios
 
                         <td>
                             {% for rol in usuario.groups.all %}
-                                <span class="badge bg-info text-dark">{{ rol.name }}</span>
+                                <span class="badge bg-info text-dark">{{ rol.name|nombre_perfil }}</span>
                             {% empty %}
                                 {% if usuario.is_superuser %}
                                     <span class="badge bg-dark">Superusuario</span>
