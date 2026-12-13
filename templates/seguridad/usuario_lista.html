@@ -34,11 +34,12 @@ Administración de Usuarios
                name="q"
                value="{{ busqueda }}"
                class="form-control"
+               aria-label="Buscar por nombre, RUT o correo"
                placeholder="Buscar por nombre, RUT o correo">
     </div>
 
     <div class="col-md-3">
-        <select name="rol" class="form-select">
+        <select name="rol" class="form-select" aria-label="Filtrar por rol">
             <option value="">Todos los roles</option>
             {% for rol in roles %}
                 <option value="{{ rol.pk }}"
@@ -50,7 +51,7 @@ Administración de Usuarios
     </div>
 
     <div class="col-md-2">
-        <select name="estado" class="form-select">
+        <select name="estado" class="form-select" aria-label="Filtrar por estado">
             <option value="">Todos</option>
             <option value="activos" {% if estado == "activos" %}selected{% endif %}>Activos</option>
             <option value="inactivos" {% if estado == "inactivos" %}selected{% endif %}>Inactivos</option>

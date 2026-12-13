@@ -140,11 +140,11 @@ Regalos para niños
                         </td>
                         <td>
                             <div class="d-flex flex-wrap gap-2">
-                                {% if perms.beneficiosAPP.change_ninoinscrito %}
+                                {% if perms.beneficiosAPP.change_ninoinscrito and nino.puede_modificar %}
                                     <a href="{% url 'beneficios:nino_editar' nino.pk %}"
                                        class="btn btn-warning btn-sm">Corregir</a>
                                 {% endif %}
-                                {% if perms.beneficiosAPP.delete_ninoinscrito %}
+                                {% if perms.beneficiosAPP.delete_ninoinscrito and nino.puede_modificar %}
                                     <form method="POST" action="{% url 'beneficios:nino_cambiar_estado' nino.pk %}">
                                         {% csrf_token %}
                                         <button type="submit" class="btn btn-outline-secondary btn-sm">

@@ -11,6 +11,7 @@ from tubo_gestionAPP.ambito import es_global
 
 from .ambito import (
     ninos_visibles,
+    puede_modificar,
     verificar_administra_campanas,
     verificar_puede_inscribir,
     verificar_puede_modificar,
@@ -84,6 +85,12 @@ def nino_lista(request):
         ninas=Count("id", filter=Q(sexo=NinoInscrito.FEMENINO)),
         ninos=Count("id", filter=Q(sexo=NinoInscrito.MASCULINO)),
     )
+
+    # La lista muestra «Corregir» y «Anular» solo en los niños que el
+    # usuario puede modificar (antes el botón llevaba a un 403).
+    ninos = list(ninos)
+    for nino in ninos:
+        nino.puede_modificar = puede_modificar(request.user, nino)
 
     return render(request, "beneficios/nino_lista.html", {
         "ninos": ninos,

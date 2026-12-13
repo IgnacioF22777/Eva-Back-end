@@ -261,6 +261,11 @@ def delegacion_detalle(request, pk):
         {
             "delegacion": delegacion,
             "servicios": servicios,
+            # El Supervisor ve todas las delegaciones, pero solo gestiona los
+            # servicios de la suya (las vistas responden 403 fuera de ella).
+            "gestiona_servicios": (
+                es_global(request.user) or delegacion_id_de(request.user) == delegacion.pk
+            ),
             "busqueda": busqueda,
             "estado": estado,
             "total_activos": delegacion.servicios.filter(activo=True).count(),
