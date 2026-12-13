@@ -735,7 +735,7 @@ un avance de la propia delegación.
 | SSH con *timeout* | La instancia está apagada o tu IP no está permitida en el grupo de seguridad. |
 | `Killed` durante `pip install` o el sitio se cae con carga alta | Falta memoria: crea la memoria de intercambio (B2). Revisa con `sudo dmesg \| grep -i "out of memory"`. |
 | SGR Móvil responde «sesión expirada» o 401 | El token de acceso dura 30 minutos: la aplicación debe renovarlo con `/api/token/refresh/`. Si se cambió la contraseña o la `SECRET_KEY`, hay que iniciar sesión de nuevo. |
-| `/api/sesion-web/` responde 403 | La cuenta no tiene perfil (Administrador, Supervisor o Administrativo) o está desactivada. |
+| `/api/sesion-web/` responde 403 | La cuenta no tiene perfil (Administrador, Coordinador o Funcionario) o está desactivada. |
 | La instancia no responde después de encenderla | El laboratorio de AWS la apaga solo: enciéndela desde la consola. La IP elástica no cambia; espera 1 o 2 minutos a que arranquen los servicios. |
 | Advertencia `security.W009` en `check --deploy` | `SECRET_KEY` débil o de desarrollo: genera una nueva (B5 y Parte E). |
 

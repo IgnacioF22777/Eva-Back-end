@@ -51,7 +51,10 @@ modificar y dar de baja) se realiza desde interfaces propias.
   15 minutos tras 5 intentos fallidos.
 - **Recuperación de contraseña** con el flujo nativo de Django y envío de correo
   (texto y HTML).
-- **Tres perfiles obligatorios**: Administrador, Supervisor y Administrativo.
+- **Tres perfiles obligatorios**: Administrador, Coordinador y Funcionario.
+  Son los nombres que se ven en pantalla. En el código, en los grupos de la
+  base y en la API (`perfil` de `/api/yo/`) se conservan los identificadores
+  `Supervisor` (Coordinador) y `Administrativo` (Funcionario).
 - **Paneles exclusivos por perfil**: cada usuario solo puede abrir su propio
   panel; cualquier intento de abrir el panel de otro perfil responde `403`.
 - **Menú construido por permisos**: un perfil no ve enlaces a secciones que no
@@ -109,7 +112,7 @@ Evaluación 3.
 
 | Requisito de la pauta | Implementación | Ruta |
 |---|---|---|
-| Flujo de verificación (pendiente, aprobada, rechazada, más antecedentes) | El delegado (Supervisor) verifica los registros de su equipo; rechazar o pedir antecedentes exige observación; nadie se verifica a sí mismo | `/actividades/verificacion/` |
+| Flujo de verificación (pendiente, aprobada, rechazada, más antecedentes) | El delegado (Coordinador) verifica los registros de su equipo; rechazar o pedir antecedentes exige observación; nadie se verifica a sí mismo | `/actividades/verificacion/` |
 | Un registro aprobado no se modifica | Bloqueo en el modelo (`save`), en la edición, en la baja lógica y en el tubo | — |
 | Solo suman a la meta los registros aprobados | `actividadesAPP/puntajes.py` cuenta solo `APROBADA` | `/actividades/matriz/` |
 | Evidencias con control de acceso | Archivo PDF/JPG/PNG (10 MB) con nombre aleatorio; lo descargan la dueña, su delegado y el Administrador | `/actividades/<id>/evidencia/` |
@@ -169,10 +172,10 @@ Completa el alcance mínimo de la pauta (Actividades 1 y 2):
 | Metas por funcionario y trimestre | `AsignacionMeta`: cantidad exigida y ponderación individual, separadas del catálogo de metas por cargo; el total del funcionario no supera 100 % | `/maestros/asignaciones/` |
 | Cálculo con la meta individual | «Mi matriz», el puntaje del equipo y el dashboard usan la asignación cuando existe; sin asignación el cálculo es el de siempre (tope 120 %, solo registros aprobados) | `/actividades/matriz/` |
 | CRUD de tipos y subtipos de atención | Tablas administrables; la migración carga los 4 tipos y 7 subtipos que estaban fijos en el código, así que las atenciones existentes no cambian | `/atencion-social/tipos/` |
-| Tubo de cartas: cada uno modifica lo propio | El Administrativo edita solo las cartas que registró y mientras sigan en proceso; el delegado y el Administrador hacen el seguimiento de todas | `/oficina-partes/` |
+| Tubo de cartas: cada uno modifica lo propio | El Funcionario edita solo las cartas que registró y mientras sigan en proceso; el delegado y el Administrador hacen el seguimiento de todas | `/oficina-partes/` |
 
-- **Permisos**: el Supervisor administra territorios, vecinos, membresías,
-  hitos y metas por funcionario de su delegación; el Administrativo
+- **Permisos**: el Coordinador administra territorios, vecinos, membresías,
+  hitos y metas por funcionario de su delegación; el Funcionario
   consulta y registra vecinos; los tipos de atención los administra el
   Administrador. Después de desplegar basta `python manage.py migrate`
   (los permisos se sincronizan solos).
@@ -188,8 +191,8 @@ independientes, para que ninguna quede a medias:
 
 | Transacción | Quién la ejecuta | Ruta | Qué hace |
 |---|---|---|---|
-| **T1: asignación** | Supervisor | `/gestion/compromisos/<id>/asignar/` | Asigna el compromiso a una delegación y a un servicio de esa delegación |
-| **T2: avance** | Administrativo | `/gestion/compromisos/<id>/avance/` | Registra el porcentaje, la evidencia y la observación del avance |
+| **T1: asignación** | Coordinador | `/gestion/compromisos/<id>/asignar/` | Asigna el compromiso a una delegación y a un servicio de esa delegación |
+| **T2: avance** | Funcionario | `/gestion/compromisos/<id>/avance/` | Registra el porcentaje, la evidencia y la observación del avance |
 
 - **Historial**: `/gestion/compromisos/<id>/historial/` muestra todas las
   asignaciones y todos los avances, en solo lectura.
@@ -224,8 +227,8 @@ qué delegación** puede hacerlo (`tubo_gestionAPP/ambito.py`):
 | Perfil | Compromisos que ve y opera |
 |---|---|
 | Administrador | Todos (visión global) |
-| Supervisor | Los de su delegación y los aún sin asignar; solo asigna a servicios de su delegación |
-| Administrativo | Solo los de su delegación |
+| Coordinador | Los de su delegación y los aún sin asignar; solo asigna a servicios de su delegación |
+| Funcionario | Solo los de su delegación |
 
 - Se aplica en el tablero, la búsqueda, los paneles, la edición, la baja, T1,
   T2, el historial y la descarga de adjuntos. Fuera de ámbito se responde
@@ -233,7 +236,7 @@ qué delegación** puede hacerlo (`tubo_gestionAPP/ambito.py`):
 - En T1 y T2 el ámbito se vuelve a comprobar **dentro de la transacción**, con
   la fila bloqueada, por si el compromiso se reasignó mientras el usuario tenía
   el formulario abierto.
-- Un Supervisor o Administrativo **sin delegación** no ve compromisos
+- Un Coordinador o Funcionario **sin delegación** no ve compromisos
   (denegación por defecto), y el formulario de usuarios exige delegación para
   esos perfiles.
 
@@ -256,10 +259,10 @@ en vivo:
 - **Compromiso ID 1**: “Implementar plataforma de trámites en línea”, en **60 %**
   (amarillo), ya asignado por **T1** a **Delegación Centro / Trámites
   municipales**.
-- Al ingresar como un **Administrativo de Delegación Centro** y registrar
+- Al ingresar como un **Funcionario de Delegación Centro** y registrar
   **95 %** por **T2** (con evidencia y, opcionalmente, archivos), el compromiso
   cambia automáticamente a **verde**. Por el ámbito por delegación, un
-  Administrativo de otra delegación recibe **403**.
+  Funcionario de otra delegación recibe **403**.
 - La verificación de T2 se ejecutó en una transacción revertida: el registro de
   prueba no queda en la base y el compromiso permanece en 60 % para la revisión.
 
@@ -359,9 +362,9 @@ La API no tiene reglas propias: aplica las mismas que la aplicación web.
   el cierre de períodos, el código único del catálogo, el RUT, las fechas o
   los duplicados se controlan igual en la web y en la API.
 - **Mismos permisos**: cada operación exige el permiso de Django del perfil
-  (Administrador, Supervisor o Administrativo). Sin token responde `401`;
+  (Administrador, Coordinador o Funcionario). Sin token responde `401`;
   sin permiso, `403`.
-- **Mismo ámbito por delegación** en los compromisos: un Administrativo solo
+- **Mismo ámbito por delegación** en los compromisos: un Funcionario solo
   ve y opera los de su delegación (`403` fuera de ámbito).
 - **Baja lógica**: `DELETE` deja el registro con `activo=false` y se puede
   reactivar. La única excepción es el período, que se elimina solo si no
@@ -373,7 +376,7 @@ La API no tiene reglas propias: aplica las mismas que la aplicación web.
   delegación con servicios activos o modificar un período cerrado) responden
   `409` con el motivo.
 - **Datos sensibles por perfil** (`CamposSensiblesMixin`): el perfil
-  Administrador recibe todos los campos; Supervisor y Administrativo no
+  Administrador recibe todos los campos; Coordinador y Funcionario no
   reciben correos, teléfonos, coordenadas exactas, datos de vecinos ni
   nombres de funcionarios (los campos se quitan de la respuesta). Swagger
   marca cada uno como "solo lo recibe el perfil Administrador".
@@ -388,7 +391,7 @@ Usa las mismas funciones que la web (`tubo_gestionAPP/transacciones.py`):
 bloqueo `select_for_update()`, ámbito por delegación, revalidación del
 servicio y la asignación anterior conservada como historial.
 
-- **POST** asigna o reasigna (Supervisor o Administrador; el Supervisor solo
+- **POST** asigna o reasigna (Coordinador o Administrador; el Coordinador solo
   a servicios de su delegación).
 - **PUT/PATCH** corrige la observación de la asignación vigente; la
   delegación y el servicio se cambian reasignando.
@@ -404,13 +407,13 @@ avance que no retrocede, evidencia obligatoria, archivos y limpieza del disco
 si se revierte).
 
 - **POST** registra el avance (JSON, o `multipart/form-data` con `adjuntos`).
-  Lo hace el Administrativo.
+  Lo hace el Funcionario.
 - **PUT/PATCH** corrige la evidencia o la observación del **último** avance
   vigente; el porcentaje no se corrige.
 - **DELETE** anula el último avance (baja lógica, motivo obligatorio): queda
   en el historial como anulado y el cumplimiento vuelve al avance vigente
   anterior (o 0 %). Así se corrige un porcentaje mal informado sin perder
-  trazabilidad. Corregir y anular lo hace el Supervisor.
+  trazabilidad. Corregir y anular lo hace el Coordinador.
 - El nombre del funcionario que registró o anuló solo lo recibe el
   Administrador. El historial web marca los avances anulados con su motivo.
 
@@ -434,14 +437,14 @@ interfaz web (menú **Emergencias**) y API propia:
 - **Datos sensibles por perfil**: en la API, teléfono y correo de los
   contactos, coordenadas de las zonas, datos del vecino y nombre del
   funcionario que derivó solo los recibe el **Administrador**; para
-  Supervisor y Administrativo esos campos no se envían.
+  Coordinador y Funcionario esos campos no se envían.
 - **Baja lógica e integridad**: los registros tienen `activo` y las
   relaciones usan `PROTECT` (antes `CASCADE`): borrar una delegación ya no
   arrastra zonas, alertas, contactos ni reportes.
-- **Ámbito por delegación**: Supervisor y Administrativo solo ven y operan
+- **Ámbito por delegación**: Coordinador y Funcionario solo ven y operan
   los registros de su delegación (`403` fuera de ámbito).
-- **Perfiles**: el Supervisor administra zonas, contactos y reportes y
-  ejecuta la transacción; el Administrativo consulta y registra reportes.
+- **Perfiles**: el Coordinador administra zonas, contactos y reportes y
+  ejecuta la transacción; el Funcionario consulta y registra reportes.
 - Tras desplegar se debe ejecutar `python manage.py migrate` y
   `python manage.py crear_roles` para crear los permisos nuevos.
 
@@ -472,7 +475,7 @@ y el mismo ámbito por delegación que el listado.
 - La lógica compartida está en `config/exportar.py`; cada app solo arma las
   columnas y las filas en su `views.py`.
 - Sin sesión redirige al login; sin permiso de lectura del listado responde
-  `403`. Un Administrativo exporta solo los compromisos de su delegación y
+  `403`. Un Funcionario exporta solo los compromisos de su delegación y
   cada funcionario solo sus propias actividades.
 
 ## Stack Tecnológico
@@ -825,8 +828,8 @@ distribuyen así:
 | Perfil | Usuario (login) | Delegación | Acceso |
 |---|---|---|---|
 | Administrador | `21988036-7` | — (visión global) | Total |
-| Supervisor | `21.345.678-4` | Delegación Centro | Intermedio |
-| Administrativo | `22.456.789-8` | Delegación Av. del Mar | Mínimo |
+| Coordinador | `21.345.678-4` | Delegación Centro | Intermedio |
+| Funcionario | `22.456.789-8` | Delegación Av. del Mar | Mínimo |
 
 - El ingreso es en `/seguridad/login/` con **RUT (con o sin puntos), usuario o
   correo**.
@@ -873,7 +876,7 @@ código y tiene pruebas que la verifican.
 | Validación de datos | Validar con los mismos formularios web; separar `400` (datos) de `409` (reglas de negocio) | `ValidacionWebMixin`, serializadores de entrada | CP-ASG-006/010, CP-AVA-004/006/013 |
 | Manejo seguro de errores | No exponer trazas; responder `500` genérico en JSON y registrar el detalle en el log | `apiAPP/errores.py` (`EXCEPTION_HANDLER`, `handler404`, `handler500`) | CP-SEG-004 a 008 |
 | Configuración de JWT | Access corto (30 min), refresh de 8 h, revocar al desactivar la cuenta o cambiar la contraseña, bloqueo tras 5 intentos | `SIMPLE_JWT` y `ObtenerTokenView` | CP-API-005 a 010 |
-| Datos sensibles | Ocultar correos, teléfonos, coordenadas, datos de vecinos y nombres de funcionarios a los perfiles Supervisor y Administrativo | `CamposSensiblesMixin` | CP-SEG-001/002, CP-EMG-018/019, CP-REP-019 |
+| Datos sensibles | Ocultar correos, teléfonos, coordenadas, datos de vecinos y nombres de funcionarios a los perfiles Coordinador y Funcionario | `CamposSensiblesMixin` | CP-SEG-001/002, CP-EMG-018/019, CP-REP-019 |
 | Buenas prácticas | Baja lógica con historial (nunca borrar), transacciones atómicas, una sola lógica para web y API | `transacciones.py`, anulación de asignaciones y avances | CP-ASG-012/018, CP-AVA-014/022 |
 
 > En el documento técnico se incluyen los prompts completos, extractos de las
