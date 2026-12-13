@@ -441,7 +441,7 @@ class DefectosRecorridoEva4(BaseOwasp):
         html = self.client.get(reverse("seguridad:panel_administrador")).content.decode()
         self.assertNotIn(f'href="{reverse("actividades:lista")}"', html)
         self.assertNotIn(f'href="{reverse("actividades:matriz")}"', html)
-        for pagina in ("actividades:tubo", "actividades:crear"):
+        for pagina in ("actividades:tubo", "actividades:crear", "inicio"):
             html = self.client.get(reverse(pagina)).content.decode()
             self.assertNotIn(f'href="{reverse("actividades:lista")}"', html, pagina)
         self.client.force_login(self.ana)

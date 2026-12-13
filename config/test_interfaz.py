@@ -96,3 +96,14 @@ class PruebasInterfaz(SimpleTestCase):
         for regla in (".text-danger", ".text-success", ".text-info"):
             color = re.findall(re.escape(regla) + r"\s*\{\s*color:\s*(#[0-9A-Fa-f]{6})", css)[-1]
             self.assertGreaterEqual(contraste(color, "#F4F5F7"), 4.5, f"{regla} {color}")
+
+    def test_CP_UI_008_icono_del_sitio_y_filtros_de_usuarios_rotulados(self):
+        """CP-UI-008 (recorrido de pantallas EVA 4): el icono del sitio existe
+        (antes el navegador recibía 404 en /favicon.ico) y los filtros de
+        Usuarios tienen nombre para los lectores de pantalla."""
+        html = (PLANTILLAS / "base.html").read_text(encoding="utf-8")
+        self.assertIn("{% static 'images/favicon.svg' %}", html)
+        self.assertTrue((CSS.parent.parent / "images" / "favicon.svg").is_file())
+        html = (PLANTILLAS / "seguridad" / "usuario_lista.html").read_text(encoding="utf-8")
+        for rotulo in ("Buscar por nombre, RUT o correo", "Filtrar por rol", "Filtrar por estado"):
+            self.assertIn(f'aria-label="{rotulo}"', html)

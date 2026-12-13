@@ -80,9 +80,12 @@
         <div class="col-sm-6 col-lg-3">
             <a class="portada-acceso" href="{% url 'seguridad:panel' %}">Mi panel <span aria-hidden="true">›</span></a>
         </div>
+        {% if user.perfil %}
+        {# Igual que en el menú: un Administrador sin ficha de funcionario recibía 403. #}
         <div class="col-sm-6 col-lg-3">
             <a class="portada-acceso" href="{% url 'actividades:lista' %}">Mis actividades <span aria-hidden="true">›</span></a>
         </div>
+        {% endif %}
         {% else %}
         <div class="col-sm-6 col-lg-3">
             <a class="portada-acceso" href="{% url 'seguridad:login' %}">Intranet de funcionarios <span aria-hidden="true">›</span></a>
