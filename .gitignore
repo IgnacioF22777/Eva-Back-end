@@ -32,3 +32,6 @@ media/
 
 # Documentos privados (manuales con credenciales): NUNCA deben versionarse.
 privado/
+
+# Capturas de las pruebas de Selenium que fallan (SGR_CAPTURAS).
+capturas_selenium/

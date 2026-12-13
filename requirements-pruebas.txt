@@ -1,0 +1,5 @@
+# Dependencias para las pruebas de navegador (Selenium).
+# No se instalan en el servidor: solo en equipos de desarrollo y en
+# GitHub Actions. Ver docs/pruebas/PRUEBAS_SELENIUM.md.
+-r requirements.txt
+selenium==4.55.0
