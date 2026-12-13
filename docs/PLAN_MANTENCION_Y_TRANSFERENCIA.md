@@ -66,9 +66,9 @@ Datos verificados en el servidor el 11-12-2026 (SSH en modo lectura y
 | Rol | Durante el proyecto (EVA 4) | Responsabilidades |
 |---|---|---|
 | Líder técnico y administrador de AWS | José Ignacio Villalobos | Aprueba y fusiona los PR, despliega, administra la cuenta de AWS y la llave SSH, mantiene SGR Móvil. |
-| Calidad y documentación | Ignacio Figueroa | Pruebas (unitarias, integración, estrés), revisión de PR, manuales, este plan y el registro de mantenciones. |
+| Calidad y documentación | Ignacio Figueroa | Pruebas (unitarias, integración, API, estrés), revisión de PR, manuales, este plan y el registro de mantenciones. |
 | Seguridad | Camilo | Permisos por perfil, pruebas OWASP y Selenium, revisión de dependencias. |
-| Pruebas de la API | David | Pruebas de la API en Swagger y de sus filtros. |
+| Infraestructura y documentación final | Orlando Iribarren | Informe final y manuales, revisión integral de pantallas por perfil e integración de los PR de la EVA 4. |
 | Contraparte municipal | Municipalidad de La Serena | Dueña de las reglas de negocio (matriz, ponderaciones, feriados). Aprueba los cambios funcionales y recibe el sistema. |
 | Administrador del SGR | Usuario con perfil Administrador | Usuarios, períodos, metas, configuración de la matriz y cierre de períodos, desde la interfaz web. |
 
