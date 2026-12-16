@@ -4,8 +4,9 @@ Genera los diagramas SVG de la documentación del SGR (EVA 4).
 Uso (desde la raíz del repositorio):
     python docs/diagramas/generar_diagramas.py
 
-Escribe despliegue_aws.svg, secuencia_sgr_movil.svg y
-flujo_cambios_despliegue.svg en esta misma carpeta. No usa librerías
+Escribe despliegue_aws.svg, secuencia_sgr_movil.svg,
+flujo_cambios_despliegue.svg, arquitectura_logica.svg y
+modelo_datos_nucleo.svg en esta misma carpeta. No usa librerías
 externas: cada diagrama es una función con sus coordenadas. Al cambiar la
 arquitectura, actualiza los textos y la fecha de «Estado verificado».
 """
@@ -117,8 +118,8 @@ def flecha(c, puntos, discontinua=False, punta=True, abierta=False, grosor=1.4, 
 def despliegue():
     c = Lienzo(1640, 1060, "Diagrama de despliegue del SGR en AWS")
     texto(c, 30, 40, "Diagrama de despliegue (vista física) — SGR en AWS", tam=22, peso="bold")
-    texto(c, 30, 64, "Estado verificado en el servidor el 11-12-2026 · rama main en el commit 852a640 "
-                     "(integración EVA 4)", tam=13, color="#607D8B")
+    texto(c, 30, 64, "Estado verificado en el servidor el 16-12-2026 · desplegado: commit ff3ab86 · main ya está en "
+                     "71615e2 (Django 5.2.20, PR #55 y #56), pendiente de despliegue", tam=13, color="#607D8B")
 
     # Externos
     caja(c, 1330, 12, 260, 84, "#F6F8FA", "#24292F", "GitHub",
@@ -197,7 +198,7 @@ def despliegue():
     texto(c, 845, 764, "SQL", tam=11, ancla="middle", color=GRIS)
 
     # Columna 3
-    carpeta(c, 1360, 260, 200, 92, "~/Eva-Back-end", ["repositorio Git (main)", "commit 852a640"])
+    carpeta(c, 1360, 260, 200, 92, "~/Eva-Back-end", ["repositorio Git (main)", "desplegado: ff3ab86"])
     carpeta(c, 1360, 390, 200, 66, ".env (permisos 600)", ["configuración y secretos"])
     carpeta(c, 1360, 490, 200, 66, "media/", ["evidencias subidas"])
     carpeta(c, 1360, 740, 200, 190, "Respaldos",
@@ -249,7 +250,7 @@ def secuencia():
     c = Lienzo(1400, 1190, "Secuencia de inicio de sesión de SGR Móvil y paso a la web")
     texto(c, 30, 40, "Secuencia: inicio de sesión de SGR Móvil y paso a la web", tam=22, peso="bold")
     texto(c, 30, 64, "HTTPS · tokens JWT (Simple JWT): acceso 30 minutos y renovación 8 horas · "
-                     "estado al 11-12-2026", tam=13, color="#607D8B")
+                     "estado al 16-12-2026", tam=13, color="#607D8B")
     X_FUN, X_APP, X_SRV, X_BD = 110, 420, 960, 1270
     participantes = [
         (X_FUN, 160, "Funcionario", "usuario del SGR"),
@@ -396,8 +397,252 @@ def flujo():
     c.guardar("flujo_cambios_despliegue.svg")
 
 
+# ============================================================
+# 4. ARQUITECTURA LÓGICA POR CAPAS
+# ============================================================
+
+def arquitectura():
+    c = Lienzo(1500, 1060, "Arquitectura lógica del SGR por capas")
+    texto(c, 30, 40, "Arquitectura lógica del SGR (vista por capas)", tam=22, peso="bold")
+    texto(c, 30, 64, "Estado al 16-12-2026 · main 71615e2 · 16 aplicaciones Django · dónde corre cada "
+                     "parte: diagrama de despliegue", tam=13, color="#607D8B")
+    capas = [
+        (84, 214, "#F7F9FC", "#D0D7E2", "Clientes"),
+        (230, 400, "#F4F8FF", "#C9D6EA", "Presentación y API"),
+        (416, 790, "#F4FAF4", "#CFE3CF", "Lógica de negocio (aplicaciones Django)"),
+        (806, 990, "#FFFAF2", "#EEDDC4", "Datos"),
+    ]
+    for y1, y2, relleno, borde, titulo in capas:
+        c.add(f'<rect x="20" y="{y1}" width="1180" height="{y2 - y1}" rx="10" fill="{relleno}" '
+              f'stroke="{borde}" stroke-width="1.2"/>')
+        texto(c, 36, y1 + 20, titulo, tam=13, peso="bold", color="#34495E")
+
+    # Clientes
+    caja(c, 60, 112, 340, 88, "#FFFFFF", "#607D8B", "Navegador web",
+         ["Administrador, Coordinador y Funcionario", "HTML, Bootstrap y JavaScript"])
+    caja(c, 440, 112, 340, 88, "#FFFFFF", "#607D8B", "SGR Móvil (Android)",
+         ["inicia sesión con JWT y abre las", "pantallas web con /api/sesion-web/"])
+    caja(c, 820, 112, 340, 88, "#FFFFFF", "#607D8B", "Integraciones",
+         ["Swagger (/api/swagger/) y", "sistemas municipales futuros"])
+
+    # Presentación y API
+    caja(c, 60, 258, 520, 126, "#E3F2FD", "#1E88E5", "Interfaz web (vistas y plantillas Django)",
+         ["inicio de sesión y menú según el perfil", "formularios con validación y token CSRF",
+          "exportación a Excel (openpyxl) y PDF (reportlab)", "búsqueda en vivo y gráficos del dashboard"])
+    caja(c, 620, 258, 540, 126, "#E8EAF6", "#3949AB", "API REST (apiAPP)",
+         ["Django REST Framework + Simple JWT", "mantenedores, T1 /api/asignaciones/ y T2 /api/avances/",
+          "JSON con códigos HTTP y ámbito por delegación", "documentación OpenAPI 3 con drf-spectacular"])
+    flecha(c, [(230, 200), (230, 256)])
+    flecha(c, [(560, 200), (560, 228), (400, 228), (400, 256)], discontinua=True)
+    flecha(c, [(660, 200), (660, 256)])
+    flecha(c, [(990, 200), (990, 256)])
+    texto(c, 470, 222, "sesión web", tam=10.5, color=GRIS)
+    texto(c, 668, 232, "JWT", tam=10.5, color=GRIS)
+
+    # Lógica de negocio
+    dominios = [
+        (40, 446, 265, 150, "Seguridad y acceso", ["seguridadAPP", "login con RUT o correo",
+                                                     "bloqueo tras 5 intentos", "contraseña temporal",
+                                                     "perfiles, cargos y roles"]),
+        (325, 446, 265, 150, "Gestión SGR", ["sgr_maestrosAPP", "catálogo de actividades",
+                                             "períodos y días computables", "metas por cargo",
+                                             "metas por funcionario"]),
+        (610, 446, 265, 150, "Registro y verificación", ["actividadesAPP · alertasAPP",
+                                                         "registro diario (R1 a R4)", "verificación y evidencias",
+                                                         "tubo de seguimiento y Mi matriz", "alertas de registros (R6)"]),
+        (895, 446, 265, 150, "Matriz y puntaje", ["matrizAPP · puntajeEquipoAPP", "ausencias (R9)",
+                                                  "felicitaciones y reclamos (R8)", "puntaje y semáforo (R10)",
+                                                  "dashboard de la delegación"]),
+        (40, 616, 360, 120, "Compromisos", ["tubo_gestionAPP", "compromisos y asignación (T1)",
+                                            "avances con adjuntos (T2)", "auditoría de correcciones y ediciones"]),
+        (420, 616, 360, 120, "Territorio y comunidad", ["delegacionesAPP · comunidadAPP",
+                                                        "organizacionesAPP · oficinaPartesAPP",
+                                                        "atencionSocialAPP · beneficiosAPP"]),
+        (800, 616, 360, 120, "Emergencias y reportes", ["emergenciasTerritorialesAPP",
+                                                        "reportesCiudadanosAPP", "pantallas web y API"]),
+    ]
+    for x, y, w, h, titulo, lineas in dominios:
+        caja(c, x, y, w, h, "#FFFFFF", "#43A047", titulo, lineas, tam_linea=11, colores={0: "#1B5E20"})
+    caja(c, 40, 748, 1120, 32, "#E8F5E9", "#81C784",
+         lineas=["Reglas transversales: ámbito por delegación · separación de funciones (nadie verifica lo que "
+                 "cargó) · auditoría de quién registró, corrigió o verificó · validaciones · CSRF y cabeceras "
+                 "de seguridad"], tam_linea=11, colores={0: TINTA})
+    flecha(c, [(320, 384), (320, 444)])
+    flecha(c, [(890, 384), (890, 444)])
+
+    # Datos
+    cilindro(c, 60, 836, 380, 140, "#FFF3E0", "#FB8C00", "Base de datos (Django ORM)",
+             ["MariaDB 10.5 en el servidor", "SQLite en memoria en las pruebas",
+              "migraciones versionadas en Git"])
+    carpeta(c, 500, 846, 300, 110, "media/ (archivos subidos)",
+            ["evidencias de actividades", "adjuntos de avances", "respaldos de felicitaciones y reclamos"])
+    caja(c, 860, 846, 300, 110, "#FFFFFF", "#8D6E63", "Caché en la base (sgr_cache)",
+         ["intentos fallidos de inicio de sesión", "compartidos entre los 3 workers", "de Gunicorn"])
+    flecha(c, [(250, 790), (250, 834)])
+    flecha(c, [(650, 790), (650, 844)])
+    flecha(c, [(1010, 790), (1010, 844)])
+
+    # Calidad y operación
+    c.add('<rect x="1220" y="84" width="260" height="906" rx="10" fill="#F6F8FA" stroke="#D0D7DE" '
+          'stroke-width="1.2"/>')
+    texto(c, 1236, 104, "Calidad y operación", tam=13, peso="bold", color="#34495E")
+    lateral = [
+        (120, 90, "GitHub", ["repositorio y Pull Requests", "revisión por otra persona"]),
+        (240, 110, "GitHub Actions", ["check y migraciones", "batería de Django y", "21 pruebas de navegador"]),
+        (380, 90, "Servidor AWS EC2", ["Nginx, Gunicorn y MariaDB", "(diagrama de despliegue)"]),
+        (500, 90, "Respaldos", ["antes de cada despliegue", "(plan, sección 8)"]),
+        (620, 90, "Monitoreo", ["servicios, disco y errores", "(plan, sección 9)"]),
+    ]
+    for y, h, titulo, lineas in lateral:
+        caja(c, 1240, y, 220, h, "#FFFFFF", "#57606A", titulo, lineas, tam_linea=11)
+    flecha(c, [(1350, 210), (1350, 238)])
+    flecha(c, [(1350, 350), (1350, 378)])
+    texto(c, 1358, 368, "despliegue", tam=10.5, color=GRIS)
+
+    flecha(c, [(30, 1022), (70, 1022)])
+    texto(c, 78, 1026, "usa o depende de", tam=11, color=GRIS)
+    flecha(c, [(220, 1022), (260, 1022)], discontinua=True)
+    texto(c, 268, 1026, "sesión web abierta desde SGR Móvil", tam=11, color=GRIS)
+    texto(c, 1480, 1026, "Fuente: INSTALLED_APPS, config/urls.py y los modelos de cada aplicación.",
+          tam=11, color="#78909C", ancla="end")
+    c.guardar("arquitectura_logica.svg")
+
+
+# ============================================================
+# 5. MODELO DE DATOS PRINCIPAL
+# ============================================================
+
+NUEVO_EVA4 = "#E65100"
+
+
+def entidad(c, x, y, nombre, app, campos, w=230, relleno="#E3F2FD", nuevos=(), nueva=False):
+    alto = 34 + len(campos) * 17 + 10
+    borde = NUEVO_EVA4 if nueva else "#546E7A"
+    c.add(f'<rect x="{x}" y="{y}" width="{w}" height="{alto}" rx="6" fill="#FFFFFF" stroke="{borde}" '
+          f'stroke-width="{2.2 if nueva else 1.4}"/>')
+    c.add(f'<path d="M{x},{y + 6} Q{x},{y} {x + 6},{y} L{x + w - 6},{y} Q{x + w},{y} {x + w},{y + 6} '
+          f'L{x + w},{y + 30} L{x},{y + 30} Z" fill="{relleno}" stroke="{borde}" stroke-width="1.2"/>')
+    texto(c, x + 10, y + 20, nombre, tam=13, peso="bold", color=NUEVO_EVA4 if nueva else TINTA)
+    texto(c, x + w - 8, y + 20, app, tam=9.5, color=GRIS, ancla="end")
+    for i, campo in enumerate(campos):
+        color = NUEVO_EVA4 if (nueva or campo in nuevos) else TINTA
+        texto(c, x + 10, y + 48 + i * 17, campo, tam=11, color=color)
+    return alto
+
+
+def modelo_datos():
+    c = Lienzo(1620, 980, "Modelo de datos principal del SGR")
+    texto(c, 30, 40, "Modelo de datos principal del SGR", tam=22, peso="bold")
+    texto(c, 30, 64, "Tablas propias de la matriz y del tubo de compromisos · estado al 16-12-2026 "
+                     "(main 71615e2) · el detalle completo está en los models.py", tam=13, color="#607D8B")
+    c.add('<rect x="20" y="80" width="1040" height="812" rx="10" fill="#F7F9FC" stroke="#D0D7E2" stroke-width="1.2"/>')
+    texto(c, 36, 100, "Matriz SGR: metas, registro diario y puntaje", tam=13, peso="bold", color="#34495E")
+    c.add('<rect x="1080" y="80" width="530" height="812" rx="10" fill="#FFFAF2" stroke="#EEDDC4" stroke-width="1.2"/>')
+    texto(c, 1096, 100, "Compromisos (tubo de gestión, T1 y T2)", tam=13, peso="bold", color="#34495E")
+
+    azul, morado, verde, teal, cafe = "#E3F2FD", "#F3E5F5", "#E8F5E9", "#E0F2F1", "#FFF3E0"
+    # Fila 1
+    entidad(c, 40, 120, "Delegacion", "delegacionesAPP", ["nombre", "dirección, encargado y contacto", "activo"],
+            relleno=cafe)
+    entidad(c, 300, 120, "User", "Django", ["username (RUT) y clave con hash", "nombre y correo",
+                                            "groups: perfil de acceso", "is_active"], relleno=morado)
+    entidad(c, 560, 120, "Cargo", "seguridadAPP", ["nombre", "descripción", "activo"], relleno=morado)
+    entidad(c, 820, 120, "Periodo", "sgr_maestrosAPP", ["codigo (ej. 2026-T4)", "fecha_inicio y fecha_fin",
+                                                        "cerrado"], relleno=azul)
+    # Fila 2
+    entidad(c, 40, 300, "Ausencia", "matrizAPP", ["funcionario → User", "delegacion → Delegacion",
+                                                  "tipo, fechas y días", "registrado_por → User", "activo"],
+            relleno=teal)
+    entidad(c, 300, 300, "PerfilUsuario", "seguridadAPP", ["usuario → User (1:1)", "rut",
+                                                            "delegacion → Delegacion", "cargo → Cargo",
+                                                            "debe_cambiar_password"], relleno=morado)
+    entidad(c, 560, 300, "Meta", "sgr_maestrosAPP", ["codigo y nombre", "periodo → Periodo",
+                                                     "actividad → CatalogoActividad", "cargo → Cargo",
+                                                     "valor_objetivo", "ponderacion (%)"], relleno=azul)
+    entidad(c, 820, 300, "DetallePeriodo", "sgr_maestrosAPP", ["periodo → Periodo", "fechas",
+                                                               "dias_computables", "activo"], relleno=azul)
+    # Fila 3
+    entidad(c, 40, 520, "AjusteDesempeno", "matrizAPP", ["tipo: felicitación o reclamo", "funcionario → User",
+                                                         "delegacion → Delegacion", "respaldo (archivo)",
+                                                         "registrado_por → User"], relleno=teal)
+    entidad(c, 300, 520, "RegistroActividad", "actividadesAPP",
+            ["funcionario → PerfilUsuario", "actividad → CatalogoActividad", "fecha_actividad y detalle",
+             "evidencia (archivo)", "estado_verificacion", "verificado_por → User", "registrado_por → User",
+             "estado_tubo"], relleno=verde, nuevos=("registrado_por → User",))
+    entidad(c, 560, 520, "AsignacionMeta", "sgr_maestrosAPP", ["meta → Meta", "funcionario → PerfilUsuario",
+                                                               "cantidad_exigida", "ponderacion (%)", "activo"],
+            relleno=azul)
+    entidad(c, 820, 520, "CatalogoActividad", "sgr_maestrosAPP", ["codigo y nombre", "area", "tipo_gestion",
+                                                                  "activo"], relleno=azul)
+    # Fila 4
+    entidad(c, 40, 760, "ConfiguracionMatriz", "matrizAPP", ["bono_felicitacion_pct", "descuento_reclamo_pct",
+                                                             "limitar_felicitaciones_al_tope",
+                                                             "actualizado_por → User"], relleno=teal)
+
+    # Relaciones de la matriz (la punta llega a la tabla referenciada)
+    flecha(c, [(415, 300), (415, 234)])                       # PerfilUsuario → User
+    texto(c, 422, 272, "1:1", tam=10.5, peso="bold", color=GRIS)
+    flecha(c, [(300, 380), (285, 380), (285, 160), (272, 160)])   # PerfilUsuario → Delegacion
+    flecha(c, [(530, 340), (545, 340), (545, 170), (558, 170)])   # PerfilUsuario → Cargo
+    flecha(c, [(675, 300), (675, 217)])                       # Meta → Cargo
+    flecha(c, [(790, 360), (805, 360), (805, 170), (818, 170)])   # Meta → Periodo
+    flecha(c, [(935, 300), (935, 217)])                       # DetallePeriodo → Periodo
+    flecha(c, [(790, 410), (810, 410), (810, 580), (818, 580)])   # Meta → CatalogoActividad
+    flecha(c, [(675, 520), (675, 448)])                       # AsignacionMeta → Meta
+    flecha(c, [(560, 580), (548, 580), (548, 410), (532, 410)])   # AsignacionMeta → PerfilUsuario
+    flecha(c, [(415, 520), (415, 431)])                       # RegistroActividad → PerfilUsuario
+    flecha(c, [(415, 700), (415, 730), (935, 730), (935, 634)])   # RegistroActividad → CatalogoActividad
+    flecha(c, [(155, 300), (155, 217)])                       # Ausencia → Delegacion
+    flecha(c, [(40, 600), (28, 600), (28, 190), (38, 190)])   # AjusteDesempeno → Delegacion
+
+    # Compromisos
+    entidad(c, 1100, 120, "Servicio", "delegacionesAPP", ["delegacion → Delegacion", "nombre", "activo"],
+            relleno=cafe)
+    entidad(c, 1360, 120, "Compromiso", "tubo_gestionAPP", ["tarea", "cumplimiento y estado",
+                                                            "delegacion → Delegacion", "servicio → Servicio",
+                                                            "creado_por → User"], relleno=cafe,
+            nuevos=("creado_por → User",))
+    entidad(c, 1100, 300, "AsignacionCompromiso", "T1", ["compromiso → Compromiso", "delegacion y servicio",
+                                                         "usuario_asignador → User",
+                                                         "anulada, motivo y anulado_por"], relleno=cafe)
+    entidad(c, 1360, 300, "RegistroAvance", "T2", ["compromiso → Compromiso", "porcentaje_avance",
+                                                   "evidencia y observación", "usuario_registro → User",
+                                                   "anulado, motivo y anulado_por"], relleno=cafe)
+    entidad(c, 1100, 520, "CorreccionHistorial", "tubo_gestionAPP", ["asignacion → AsignacionCompromiso",
+                                                                      "avance → RegistroAvance", "usuario → User",
+                                                                      "antes y despues (JSON)"], relleno=cafe,
+            nueva=True)
+    entidad(c, 1360, 520, "AdjuntoAvance", "tubo_gestionAPP", ["registro → RegistroAvance",
+                                                               "archivo y nombre_original",
+                                                               "tamano y tipo_contenido"], relleno=cafe)
+    entidad(c, 1360, 700, "CambioCompromiso", "tubo_gestionAPP", ["compromiso → Compromiso", "usuario → User",
+                                                                  "antes y despues (JSON)"], relleno=cafe,
+            nueva=True)
+    flecha(c, [(1360, 165), (1332, 165)])                     # Compromiso → Servicio
+    flecha(c, [(1215, 300), (1215, 268), (1420, 268), (1420, 251)])   # AsignacionCompromiso → Compromiso
+    flecha(c, [(1505, 300), (1505, 251)])                     # RegistroAvance → Compromiso
+    flecha(c, [(1215, 520), (1215, 414)])                     # CorreccionHistorial → AsignacionCompromiso
+    flecha(c, [(1330, 570), (1345, 570), (1345, 380), (1358, 380)])   # CorreccionHistorial → RegistroAvance
+    flecha(c, [(1475, 520), (1475, 431)])                     # AdjuntoAvance → RegistroAvance
+    flecha(c, [(1590, 740), (1600, 740), (1600, 200), (1592, 200)])   # CambioCompromiso → Compromiso
+
+    flecha(c, [(30, 918), (70, 918)])
+    texto(c, 78, 922, "clave foránea: la punta llega a la tabla referenciada (muchos a uno, salvo 1:1)",
+          tam=11, color=GRIS)
+    c.add(f'<rect x="640" y="908" width="18" height="14" rx="3" fill="#FFFFFF" stroke="{NUEVO_EVA4}" '
+          f'stroke-width="2"/>')
+    texto(c, 666, 920, "en naranjo: agregado en la EVA 4 (migraciones actividadesAPP 0003 y "
+                       "tubo_gestionAPP 0008 a 0010)", tam=11, color=NUEVO_EVA4)
+    texto(c, 30, 950, "Las referencias a User de auditoría (registrado_por, verificado_por, creado_por, "
+                      "anulado_por, usuario) y las que cruzan de grupo (delegacion de Servicio y Compromiso) se "
+                      "muestran como campo y no se dibujan.", tam=11, color="#78909C")
+    c.guardar("modelo_datos_nucleo.svg")
+
+
 if __name__ == "__main__":
     os.makedirs(DESTINO, exist_ok=True)
     despliegue()
     secuencia()
     flujo()
+    arquitectura()
+    modelo_datos()

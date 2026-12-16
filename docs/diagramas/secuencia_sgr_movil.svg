@@ -6,7 +6,7 @@
 </defs>
 <rect width="1400" height="1190" fill="#FFFFFF"/>
 <text x="30" y="40" font-size="22" font-weight="bold" fill="#263238" text-anchor="start">Secuencia: inicio de sesión de SGR Móvil y paso a la web</text>
-<text x="30" y="64" font-size="13" font-weight="normal" fill="#607D8B" text-anchor="start">HTTPS · tokens JWT (Simple JWT): acceso 30 minutos y renovación 8 horas · estado al 11-12-2026</text>
+<text x="30" y="64" font-size="13" font-weight="normal" fill="#607D8B" text-anchor="start">HTTPS · tokens JWT (Simple JWT): acceso 30 minutos y renovación 8 horas · estado al 16-12-2026</text>
 <line x1="110" y1="140" x2="110" y2="1150" stroke="#90A4AE" stroke-width="1.2" stroke-dasharray="5 5"/>
 <line x1="420" y1="140" x2="420" y2="1150" stroke="#90A4AE" stroke-width="1.2" stroke-dasharray="5 5"/>
 <line x1="960" y1="140" x2="960" y2="1150" stroke="#90A4AE" stroke-width="1.2" stroke-dasharray="5 5"/>

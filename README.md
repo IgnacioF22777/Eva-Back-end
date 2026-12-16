@@ -524,8 +524,8 @@ Windows).
    ```bash
    pip install -r requirements.txt
    ```
-   `requirements.txt` refleja lo que corre en la EC2 (Python 3.13, Django
-   5.2.19). Si el entorno tiene otra versión instalada, `manage.py check`,
+   `requirements.txt` fija las versiones exactas (Python 3.13 y Django
+   5.2.20 desde el PR #56; la EC2 tiene 5.2.19 hasta el próximo despliegue). Si el entorno tiene otra versión instalada, `manage.py check`,
    `runserver`, `migrate` y las pruebas lo advierten (`sgr.W002`), sin
    detener la aplicación.
 4. Crear el archivo `.env` a partir del ejemplo versionado
@@ -594,11 +594,14 @@ python manage.py test --settings=config.settings_pruebas
 
 ### Último resultado registrado
 
-**965 pruebas OK** en `main` (integración EVA 4, PR #50). Con los PR #51
-(pruebas OWASP) y #52 (validación de cálculos), pendientes de fusión, son 1010:
+**1.042 pruebas OK** en `main` (`71615e2`, cierre de la EVA 4): 1.021 de
+Django y 21 de navegador (Selenium, etiqueta `selenium`). Cómo correr cada
+grupo: [guía de instalación, A7](docs/GUIA_INSTALACION.md).
 
 | Fecha | Entorno | Resultado |
 |---|---|---|
+| 16-12-2026 | Equipo local: SQLite en memoria, Python 3.13, Django 5.2.20, `main` (`71615e2`, con los PR #55 y #56) | 1.021 OK y 21 de navegador OK en Chrome |
+| 14-12-2026 | Equipo local: SQLite en memoria, Python 3.13, `main` (`ff3ab86`) | 1.019 OK y 21 de navegador OK en Chrome y en Edge |
 | 11-12-2026 | Equipo local: SQLite en memoria, Python 3.13, `main` (`852a640`) combinado con los PR #51 y #52 | 1010 OK, sin migraciones faltantes |
 | 08-12-2026 | Equipo local: SQLite en memoria, Python 3.13, integración EVA 4 (PR #50) | 965 OK |
 | 30-11-2026 | Equipo local: SQLite en memoria, Python 3.13 (`--settings=config.settings_pruebas`), con CP-SEG-009 | 824 OK, sin pruebas omitidas |
@@ -741,13 +744,17 @@ actual y se proponen como trabajo futuro:
   (3306) y Gunicorn (socket Unix) no se exponen.
 - Despliegue validado con respaldo previo de la base, migraciones, recolección
   de estáticos y reinicio de Gunicorn.
-- Último despliegue: 08-12-2026, integración EVA 4 (PR #50, commit
-  `852a640`), con las migraciones `actividadesAPP 0003` y `tubo_gestionAPP
-  0008` a `0010` y respaldo completo previo (base, código, evidencias y
-  configuración, con sumas SHA-256). Revisado el 11-12-2026: servicios
-  activos, 0 migraciones pendientes y certificado vigente hasta el
-  22-02-2027. El historial de despliegues y mantenciones está en el
+- Último despliegue: 13-12-2026, PR #51 a #54 y commit `ff3ab86` (perfiles
+  «Coordinador» y «Funcionario» en pantalla), con respaldo previo. Revisado el
+  16-12-2026: servicios activos, 0 migraciones pendientes y certificado
+  vigente hasta el 22-02-2027. `main` ya está en `71615e2` (PR #55 y #56,
+  Django 5.2.20), pendiente de despliegue. El historial de despliegues y
+  mantenciones está en el
   [plan de mantención](docs/PLAN_MANTENCION_Y_TRANSFERENCIA.md), sección 14.
+- Despliegue del 08-12-2026: integración EVA 4 (PR #50, commit `852a640`),
+  con las migraciones `actividadesAPP 0003` y `tubo_gestionAPP 0008` a
+  `0010` y respaldo completo previo (base, código, evidencias y
+  configuración, con sumas SHA-256).
 - Despliegue del 30-11-2026: `main` con el PR #39 (CP-SEG-009: Swagger
   documenta el `401` en las rutas protegidas), con respaldo previo de la base.
   Antes de desplegar se verificó por SSH que el servidor estaba en el commit
@@ -779,7 +786,7 @@ actual y se proponen como trabajo futuro:
 | `atencionSocialAPP` | Tipos de atención social (RC-05) |
 | `templates/`, `static/` | Plantillas Django y Bootstrap |
 | `tools/` | Prueba de estrés (`prueba_estres.py`) |
-| `docs/` | [Guía de instalación](docs/GUIA_INSTALACION.md), [plan de mantención y transferencia](docs/PLAN_MANTENCION_Y_TRANSFERENCIA.md), [diagramas](docs/diagramas/README.md) (despliegue en AWS, inicio de sesión de SGR Móvil y flujo de cambios) y [demostración y limpieza](docs/DEMOSTRACION_Y_LIMPIEZA.md) |
+| `docs/` | [Guía de instalación](docs/GUIA_INSTALACION.md), [plan de mantención y transferencia](docs/PLAN_MANTENCION_Y_TRANSFERENCIA.md), [diagramas](docs/diagramas/README.md) (despliegue en AWS, inicio de sesión de SGR Móvil, flujo de cambios, arquitectura lógica y modelo de datos) y [demostración y limpieza](docs/DEMOSTRACION_Y_LIMPIEZA.md) |
 
 ## Equipo (Proyecto Integrado)
 

@@ -4,14 +4,26 @@ Sistema de Gestión de Resultados (SGR), Municipalidad de La Serena.
 
 | | |
 |---|---|
-| Versión | 1.0, 11-12-2026 |
+| Versión | 1.1, 16-12-2026 (la 1.0 es del 11-12-2026) |
 | Elaboró | Ignacio Figueroa (calidad del software y documentación técnica) |
 | Revisa | José Ignacio Villalobos (líder técnico y administrador de AWS) |
-| Estado del sistema | `main` en el commit `852a640` (integración EVA 4), desplegado el 08-12-2026 |
+| Estado del sistema | `main` en el commit `71615e2` (cierre de la EVA 4, con los PR #55 y #56). En el servidor está desplegado `ff3ab86` (13-12-2026); `71615e2` queda para el próximo despliegue. |
 
 Documentos relacionados: [guía de instalación](GUIA_INSTALACION.md),
 [diagramas](diagramas/README.md), [demostración y limpieza](DEMOSTRACION_Y_LIMPIEZA.md),
 [`README.md`](../README.md) y [`SECURITY.md`](../SECURITY.md).
+
+Dónde está cada aspecto del plan:
+
+| Aspecto | Sección |
+|---|---|
+| Responsables | 3 (roles y matriz de responsabilidades) y la columna «Responsable» de la 5 |
+| Frecuencias | 5 (calendario de mantención preventiva) |
+| Recursos | 15 (personas, infraestructura y costo) |
+| Herramientas | 16 |
+| Continuidad | 8 (respaldos y recuperación) y 17 (continuidad operacional) |
+| Soporte | 4 (prioridades) y 18 (niveles, canales y tiempos) |
+| Transferencia | 12 |
 
 > Este documento no contiene contraseñas, llaves ni otros secretos. Donde se
 > mencionan, se indica dónde están y quién los custodia, nunca su valor.
@@ -37,8 +49,10 @@ Cubre:
 
 ## 2. Inventario del sistema
 
-Datos verificados en el servidor el 11-12-2026 (SSH en modo lectura y
-`dnf supportinfo`).
+Datos verificados en el servidor el 11-12-2026 y revisados de nuevo el
+16-12-2026 (SSH en modo lectura y `dnf supportinfo`). La arquitectura está en
+los [diagramas](diagramas/README.md): despliegue en AWS, arquitectura lógica
+por capas y modelo de datos principal.
 
 | Componente | Versión o detalle | Ubicación | Soporte hasta |
 |---|---|---|---|
@@ -49,7 +63,7 @@ Datos verificados en el servidor el 11-12-2026 (SSH en modo lectura y
 | Servidor web | Nginx 1.30.4 (HTTP → HTTPS, HTTP/2) | `/etc/nginx/conf.d/eva.conf` | 30-06-2029 |
 | Servidor de aplicación | Gunicorn 23.0.0, 3 *workers*, servicio `systemd` | `/etc/systemd/system/gunicorn.service` | — |
 | Lenguaje | Python 3.13.15 | `~/Eva-Back-end/venv313` | 30-06-2029 (paquete de Amazon Linux) |
-| Framework | Django 5.2.19 LTS | `requirements.txt` | Abril de 2028 |
+| Framework | Django 5.2.20 LTS en `main` (PR #56); el servidor tiene 5.2.19 hasta el próximo despliegue | `requirements.txt` | Abril de 2028 |
 | Base de datos | MariaDB 10.5.29, solo en `127.0.0.1:3306`, base `evaluacion_db` | Servidor | **Sin soporte desde el 24-06-2025** (ver sección 7) |
 | Certificado HTTPS | Let's Encrypt para `44-217-180-71.sslip.io` | `/etc/letsencrypt/` | Vence el 22-02-2027; se renueva solo (`certbot-renew.timer`) |
 | Evidencias | Archivos de avances y actividades | `~/Eva-Back-end/media/` | — |
@@ -67,13 +81,31 @@ Datos verificados en el servidor el 11-12-2026 (SSH en modo lectura y
 |---|---|---|
 | Líder técnico y administrador de AWS | José Ignacio Villalobos | Aprueba y fusiona los PR, despliega, administra la cuenta de AWS y la llave SSH, mantiene SGR Móvil. |
 | Calidad y documentación | Ignacio Figueroa | Pruebas (unitarias, integración, API, estrés), revisión de PR, manuales, este plan y el registro de mantenciones. |
-| Seguridad | Camilo | Permisos por perfil, pruebas OWASP y Selenium, revisión de dependencias. |
+| Seguridad | Camilo Villalobos | Permisos por perfil, pruebas OWASP y Selenium, revisión de dependencias. |
 | Infraestructura y documentación final | Orlando Iribarren | Informe final y manuales, revisión integral de pantallas por perfil e integración de los PR de la EVA 4. |
 | Contraparte municipal | Municipalidad de La Serena | Dueña de las reglas de negocio (matriz, ponderaciones, feriados). Aprueba los cambios funcionales y recibe el sistema. |
 | Administrador del SGR | Usuario con perfil Administrador | Usuarios, períodos, metas, configuración de la matriz y cierre de períodos, desde la interfaz web. |
 
 Después de la transferencia, cada rol técnico debe tener **un titular y un
 suplente** con nombre, registrados en el acta de entrega (sección 12.5).
+
+### Matriz de responsabilidades
+
+**R**: lo hace. **A**: aprueba y responde por el resultado (uno por fila).
+**C**: se le consulta antes. **I**: se le informa después.
+
+| Actividad | Líder técnico | Calidad | Seguridad | Infraestructura | Contraparte | Administrador del SGR |
+|---|---|---|---|---|---|---|
+| Revisar y aprobar un PR | A | R | R | C | — | — |
+| Desplegar y volver atrás | A, R | C | I | C | I | I |
+| Respaldo diario y copia fuera del servidor | A, R | C | — | C | — | — |
+| Prueba mensual de restauración | A | R | — | C | — | — |
+| Actualizaciones de seguridad (sistema y dependencias) | A | C | R | C | — | — |
+| Incidente crítico | A, R | R | R | C | I | I |
+| Cambio en una regla de negocio | C | R | — | — | A | C |
+| Cuentas de usuario y perfiles | I | — | C | — | I | A, R |
+| Cierre de período y revisión de cálculos | I | R | — | — | A | R |
+| Documentación y registro de mantenciones | C | A, R | C | R | I | — |
 
 ---
 
@@ -148,21 +180,21 @@ Recomendación: marcar cada versión desplegada con una etiqueta de Git para
 saber siempre qué está en el servidor y volver atrás rápido:
 
 ```bash
-git tag -a despliegue-2026-12-08 852a640 -m "Integración EVA 4"
-git push origin despliegue-2026-12-08
+git tag -a despliegue-2026-12-13 ff3ab86 -m "Cierre EVA 4: PR #51 a #54 y nombres de perfiles"
+git push origin despliegue-2026-12-13
 ```
 
 ---
 
 ## 7. Ciclo de vida de los componentes
 
-Fechas consultadas el 11-12-2026 con `dnf supportinfo` en el servidor y en
+Fechas consultadas el 11-12-2026 (revisadas el 16-12-2026) con `dnf supportinfo` en el servidor y en
 [djangoproject.com](https://www.djangoproject.com/download/).
 
 | Componente | Versión actual | Fin de soporte | Acción | Cuándo |
 |---|---|---|---|---|
 | MariaDB | 10.5.29 | **Vencido (24-06-2025)**: ya no recibe parches de seguridad | Migrar a MariaDB 11.4 (paquete `mariadb114-server`, soporte hasta el 29-05-2029) | Antes de la transferencia |
-| Django | 5.2.19 LTS | Abril de 2028 | Migrar a Django 6.2 LTS (sale en abril de 2027, soporte hasta abril de 2030). Las versiones nuevas de Django no aceptan MariaDB 10.5, por lo que la migración de MariaDB va primero. | Segundo semestre de 2027 |
+| Django | 5.2.19 LTS en el servidor y 5.2.20 en `main` | Abril de 2028 | Desplegar la 5.2.20, que ya está en `main`. Después, migrar a Django 6.2 LTS (sale en abril de 2027, soporte hasta abril de 2030). Las versiones nuevas de Django no aceptan MariaDB 10.5, por lo que la migración de MariaDB va primero. | 5.2.20: próximo despliegue. 6.2: segundo semestre de 2027 |
 | Amazon Linux 2023 | 2023.12 | 30-06-2029 | Migrar a la versión siguiente de Amazon Linux en una instancia nueva (guía, Parte B). | 2028 |
 | Python | 3.13.15 | 30-06-2029 (paquete de Amazon Linux) | Se actualiza junto con el sistema operativo. | 2028 |
 | Nginx | 1.30.4 | 30-06-2029 | Se actualiza con `dnf`. | Mensual |
@@ -189,7 +221,7 @@ Primero se prueba en una copia; nunca directo en el servidor en uso:
 
 ## 8. Respaldos y recuperación
 
-| | Hoy (11-12-2026) | Objetivo |
+| | Hoy (16-12-2026) | Objetivo |
 |---|---|---|
 | Frecuencia | Manual, antes de cada despliegue | Diaria y automática (guía, D2), más el respaldo de cada despliegue |
 | Contenido | Base de datos (y en el despliegue del 08-12-2026, también código, `media/`, `.env` y el commit anterior) | Base de datos y `media/` a diario; `.env`, `eva.conf` y `gunicorn.service` en cada cambio de configuración |
@@ -269,6 +301,8 @@ resolvió y qué se cambia para que no se repita (sección 14).
 | Componentes sin soporte | 0 (hoy: 1, MariaDB 10.5) | Tabla de la sección 7 |
 | Vulnerabilidades conocidas sin resolver por más de 30 días | 0 | Avisos de GitHub y `dnf check-update --security` |
 | Incidentes críticos resueltos el mismo día | 100 % | Registro de la sección 14 |
+| Disponibilidad del sitio en días hábiles | 99 % | Monitor externo de disponibilidad (sección 16) y registro de incidentes |
+| Casos de soporte con primera respuesta dentro del plazo | 95 % | Fechas de los *issues* (sección 18.3) |
 
 ---
 
@@ -327,6 +361,7 @@ La transferencia se da por aceptada cuando:
 ### 12.4 Lista de verificación
 
 - [ ] PR abiertos cerrados o fusionados y versión etiquetada.
+- [ ] La versión de `main` es la que está en el servidor (al 16-12-2026 falta desplegar `71615e2`).
 - [ ] MariaDB migrada a una versión con soporte (sección 7).
 - [ ] Respaldo automático diario activo y copia fuera del servidor (guía, D2).
 - [ ] Memoria de intercambio creada (guía, B2).
@@ -391,3 +426,207 @@ tarea mensual.
 | 30-11-2026 | Despliegue | PR #39 (Swagger documenta el 401) | Equipo | `evaluacion_db_pre_pr39_…sql` | Correcto |
 | 08-12-2026 | Despliegue | Integración EVA 4 (PR #50), con las migraciones `actividadesAPP 0003` y `tubo_gestionAPP 0008` a `0010` | José Ignacio Villalobos | Respaldo completo en `~/respaldos_sgr/` con SHA-256 | 0 migraciones pendientes al 11-12-2026 |
 | 11-12-2026 | Revisión preventiva | Revisión del servidor en modo lectura para este plan: versiones, servicios, certificado, respaldos, permisos y ciclo de vida | Ignacio Figueroa | No aplica (sin cambios) | Riesgos R-01 a R-03 registrados |
+| 13-12-2026 | Despliegue | PR #51 a #54 (pruebas OWASP, validación de cálculos, documentación y pruebas de navegador) | Equipo | `~/respaldos_sgr/pre_pr51_54_…` | Correcto |
+| 13-12-2026 | Despliegue | Commit `ff3ab86`: perfiles «Coordinador» y «Funcionario» en pantalla | Equipo | `~/respaldos_sgr/pre_nombres_perfiles_…` | Correcto; 0 migraciones pendientes al 16-12-2026 |
+| 14-12-2026 | Prueba de carga | Caso CM-006 (DEF-20) en el servidor en uso, con una cuenta de prueba: 50 inicios de sesión en 5 s y llegada escalonada en 60 s | Ignacio Figueroa | No aplica (sin cambios) | p95 global de 2,11 s y 1,26 s; el inicio de sesión sigue lento con carga (DEF-20 abierto) |
+| 16-12-2026 | Fusión | PR #55 (cierre de conexiones en las pruebas con MariaDB) y PR #56 (Django 5.2.20) en `main` (`71615e2`) | José Ignacio Villalobos (fusión) e Ignacio Figueroa (revisión) | No aplica (aún sin desplegar) | 1.021 pruebas de Django y 21 de navegador OK |
+| 16-12-2026 | Revisión preventiva | Servidor en modo lectura y verificación B8 desde afuera: servicios, disco, certificado, migraciones y direcciones | Ignacio Figueroa | No aplica (sin cambios) | Correcto; queda por desplegar `71615e2` |
+
+---
+
+## 15. Recursos
+
+### 15.1 Personas
+
+Dedicación estimada para la operación normal, calculada con el calendario de
+la sección 5. No incluye el desarrollo de mejoras.
+
+| Rol | Operación normal | Transferencia (sección 12.2) |
+|---|---|---|
+| Administrador del servidor (líder técnico) | 4 horas al mes: despliegues, actualizaciones, certificado, respaldos y copia externa | 20 horas: traspaso técnico y operación asistida |
+| Mantención del código | Según la demanda; como referencia, 8 horas al mes de correcciones | 10 horas: recorrido del código con el receptor |
+| Calidad | 3 horas al mes: revisiones semanales, prueba de restauración y batería del cierre de período | 10 horas: instalación de prueba, restauración y criterios de aceptación |
+| Seguridad | 2 horas al mes: dependencias, `check --deploy` y avisos de GitHub | 4 horas: rotación de credenciales y retiro de accesos |
+| Administrador del SGR (municipal) | 2 horas al mes y 4 horas por cada cierre de período | 8 horas: capacitación del perfil Administrador |
+| Primer nivel de soporte | Según la demanda (sección 18) | Capacitación de usuarios (sección 12.2, etapa 3) |
+
+Conocimientos que necesitan el administrador del servidor y quien mantenga el
+código: Linux por línea de comandos, Git y GitHub, Python y Django, MariaDB
+(respaldo y restauración), Nginx y certificados HTTPS. La guía de
+instalación trae los comandos de cada tarea.
+
+### 15.2 Infraestructura y servicios
+
+| Recurso | Durante el proyecto | Recomendado para la operación real |
+|---|---|---|
+| Servidor | EC2 t3.micro (2 vCPU, 1 GiB de RAM, disco de 8 GB) en una cuenta de laboratorio | EC2 t3.small (2 GiB) en una cuenta institucional, o t3.micro con memoria de intercambio si una nueva prueba de carga lo permite (R-03 y DEF-20). Disco gp3 de 20 GB. |
+| Respaldos | En la misma instancia | Además, un *bucket* S3 privado y cifrado, con borrado automático según la sección 8 |
+| Dominio | `sslip.io` (gratuito, de terceros) | Subdominio institucional de la municipalidad |
+| Certificado HTTPS | Let's Encrypt | Let's Encrypt, sin costo |
+| Correo saliente | Configurable en el `.env` (`EMAIL_*`), para recuperar contraseñas | Cuenta de correo institucional para el SGR |
+| Código e integración continua | GitHub público y GitHub Actions | Organización de GitHub de la municipalidad (sección 12.1) |
+| Equipos de los usuarios | Navegador actualizado y teléfono Android para SGR Móvil | Igual |
+
+### 15.3 Costo mensual referencial
+
+Precios de lista de AWS en `us-east-1` (Linux, bajo demanda), consultados en
+diciembre de 2026. Son una referencia: antes de contratar, hay que
+confirmarlos en la [calculadora de AWS](https://calculator.aws/) para la
+región que elija la municipalidad.
+
+| Ítem | t3.micro (actual) | t3.small (recomendado) |
+|---|---|---|
+| Instancia (730 horas al mes) | USD 7,6 (0,0104 la hora) | USD 15,2 (0,0208 la hora) |
+| Disco gp3 de 20 GB | USD 1,6 | USD 1,6 |
+| Dirección IPv4 pública | USD 3,7 | USD 3,7 |
+| Respaldos en S3 (unos 5 GB) | USD 0,1 | USD 0,1 |
+| **Total aproximado** | **USD 13 al mes** | **USD 21 al mes** |
+
+El dominio institucional, el certificado, GitHub y las herramientas de la
+sección 16 no tienen costo de licencia. El costo principal son las horas de
+las personas (sección 15.1).
+
+---
+
+## 16. Herramientas
+
+| Herramienta | Para qué | Dónde se usa |
+|---|---|---|
+| GitHub (repositorio, *issues* y Pull Requests) | Código, solicitudes de cambio y revisión | Secciones 6 y 18 |
+| GitHub Actions («Pruebas») | `check`, migraciones faltantes, batería de Django y 21 pruebas de navegador en cada PR | `.github/workflows/pruebas.yml` |
+| Batería de pruebas de Django | Pruebas unitarias, de integración y de la API (1.021 al 16-12-2026) | `python manage.py test --settings=config.settings_pruebas` (guía, A7) |
+| Selenium con Chrome o Edge | 21 pruebas de navegador: inicio de sesión, perfiles, actividades, evidencias y períodos | `--tag selenium` (guía, A7) |
+| `tools/prueba_estres.py` | Prueba de carga (caso CM-006) | Antes de cambiar el tamaño del servidor o la cantidad de *workers* |
+| Swagger y ReDoc (drf-spectacular) | Probar y documentar la API | `/api/swagger/` y `/api/redoc/` |
+| Protocolo de pruebas (Excel) | Casos funcionales y manuales, resultados y defectos | Entregado con el informe de la EVA 4 |
+| Consola de AWS | Encender la instancia, grupo de seguridad e IP elástica | Sección 9 |
+| SSH con llave `.pem` | Administración y despliegue | Guía, Partes B y C |
+| `systemctl` y `journalctl` | Estado y registros de Nginx, Gunicorn y MariaDB | Secciones 5 y 9 |
+| `certbot` | Certificado HTTPS y su renovación | Sección 5 |
+| `mariadb-dump`, `tar`, `gzip` y `sha256sum` | Respaldos con su suma de verificación | Sección 8 y guía, Parte D |
+| phpMyAdmin por túnel SSH | Consultas puntuales a la base | Solo lectura, salvo una corrección aprobada |
+| `dnf` | Actualizaciones del sistema operativo | Sección 5 |
+| `pip list --outdated` y avisos de seguridad de GitHub | Dependencias de Python | Sección 5 |
+| `manage.py check --deploy` | Configuración de seguridad de Django | Sección 5 |
+| Comandos propios del SGR | `crear_roles` (permisos por perfil); `import_data` y `cargar_cargos_metas` (datos iniciales); `importar_organizaciones`; `cargar_datos_demo` y `limpiar_datos_prueba` (demostración) | Guía, Parte B |
+| `docs/diagramas/generar_diagramas.py` | Regenerar los diagramas | [Diagramas](diagramas/README.md) |
+| Gestor de contraseñas del equipo | Guardar los secretos | Secciones 8 y 10 |
+| Monitor externo de disponibilidad (propuesto) | Avisar por correo si `/seguridad/login/` deja de responder | Revisión cada 5 minutos |
+
+---
+
+## 17. Continuidad operacional
+
+Cómo sigue trabajando la municipalidad si el SGR no está disponible y cómo se
+vuelve a la normalidad. Complementa los respaldos (sección 8) y la respuesta
+a incidentes (sección 9).
+
+### 17.1 Escenarios
+
+| Escenario | Efecto | Mientras dura | Recuperación | Objetivo |
+|---|---|---|---|---|
+| Caída del sitio (instancia apagada, o Gunicorn o MariaDB detenidos) | Sin web ni SGR Móvil | Registro manual de contingencia (17.2) | Sección 9 | El mismo día |
+| Pérdida de la instancia o del disco | Sin sistema; se pierde lo que no esté respaldado fuera | Registro manual de contingencia | Instalación nueva (guía, Parte B) y último respaldo externo (guía, Parte D) | 4 horas (RTO); hasta 24 horas de datos (RPO) |
+| Datos dañados por un error o una migración | Registros o puntajes errados | Seguir registrando si el error no afecta el registro | Volver atrás (guía, Parte C), restaurar el respaldo previo y recargar lo posterior | 2 horas |
+| Fin de la cuenta de laboratorio de AWS | Sistema no disponible al terminar el curso | — | Transferencia a una cuenta institucional antes de esa fecha (sección 12) | Antes del cierre del curso |
+| Falla del dominio `sslip.io` | El nombre no resuelve y el certificado deja de servir | Registro manual de contingencia | Dominio institucional, certificado nuevo y `ALLOWED_HOSTS` (guía, B9) | 1 día hábil |
+| Credenciales expuestas o acceso indebido | Riesgo para los datos personales | Desactivar las cuentas afectadas | Rotación de credenciales (guía, Parte E) y sección 9 | El mismo día |
+| Ausencia del único administrador (R-06) | No se puede desplegar ni restaurar | Uso normal; los cambios esperan | Suplente con acceso y esta documentación (sección 12.5) | — |
+
+### 17.2 Registro manual de contingencia
+
+Si el SGR no está disponible, cada funcionario anota sus actividades en una
+planilla de la delegación con las columnas del registro diario: fecha,
+código de la actividad del catálogo, detalle, solicitante (tipo, nombre, RUT
+y teléfono) y si va al tubo de seguimiento. Las evidencias (PDF o imágenes)
+se guardan aparte para adjuntarlas al cargar.
+
+Al volver el servicio, cada funcionario carga lo anotado. **Límite del
+sistema:** una actividad de lunes a domingo solo se puede ingresar hasta el
+lunes siguiente (`fecha_cierre_semana` en `actividadesAPP/models.py`). Si la
+caída impide cargar antes de ese lunes, el sistema rechaza esos registros. En
+ese caso, la contraparte decide cómo se reconocen y queda anotado en la
+sección 14. Cualquier excepción en el sistema pasa por la gestión de cambios
+(sección 6), nunca por una modificación directa en la base de datos.
+
+No se cierra un período mientras haya registros de contingencia sin cargar.
+
+### 17.3 Comunicación
+
+1. Quien detecta la falla avisa al primer nivel de soporte (sección 18).
+2. El administrador del servidor confirma el diagnóstico y estima el tiempo
+   de recuperación.
+3. El Administrador del SGR avisa a los coordinadores, y ellos a sus
+   equipos, que usen el registro manual.
+4. Al volver el servicio se avisa por el mismo canal y se fija el plazo para
+   cargar lo anotado.
+5. El incidente se registra en la sección 14 con su causa y la mejora.
+
+### 17.4 Pruebas de continuidad
+
+La prueba mensual de restauración y el simulacro anual de la sección 5
+ponen a prueba este plan. En el simulacro se mide el tiempo real de
+recuperación y se compara con el RTO de la sección 8.
+
+---
+
+## 18. Soporte
+
+### 18.1 Niveles
+
+| Nivel | Quién | Qué atiende | Ejemplos |
+|---|---|---|---|
+| 0. Autoayuda | El propio usuario | Manual de usuario y recuperación de contraseña por correo | «Olvidé mi contraseña» |
+| 1. Mesa de ayuda | Administrador del SGR | Cuentas, perfiles, cargos, períodos, metas y dudas de uso | Cuenta bloqueada, no ve un menú, no puede editar un período cerrado |
+| 2. Soporte de la aplicación | Mantención del código y Calidad | Errores y cálculos | Error 500, puntaje que no corresponde |
+| 3. Infraestructura | Administrador del servidor | Caídas, certificado, respaldos y seguridad | Error 502, disco lleno, certificado vencido |
+
+Cada nivel resuelve lo que puede y escala al siguiente con el caso ya
+registrado.
+
+### 18.2 Canales y horario
+
+- **Registro**: cada caso queda como *issue* en GitHub (o en la mesa de ayuda
+  municipal después de la transferencia), con la etiqueta de su prioridad.
+- **Contacto de los usuarios**: correo de soporte del SGR, que se define en el
+  acta de entrega (sección 12.5).
+- **Urgencias** (prioridad crítica): llamada directa al administrador del
+  servidor y, si no responde, a su suplente.
+- **Horario**: días hábiles, en horario municipal. Los casos críticos se
+  atienden el mismo día.
+- Nunca se piden ni se envían contraseñas por estos canales.
+
+### 18.3 Tiempos de atención
+
+Según las prioridades de la sección 4:
+
+| Prioridad | Primera respuesta | Solución o alternativa |
+|---|---|---|
+| Crítica | 1 hora hábil | El mismo día |
+| Alta | 4 horas hábiles | 2 días hábiles |
+| Media | 1 día hábil | En la próxima versión |
+| Baja | 3 días hábiles | Se prioriza con la contraparte |
+
+### 18.4 Cómo reportar un problema
+
+Datos mínimos del caso: perfil del usuario, pantalla o dirección, qué hizo,
+qué esperaba, qué pasó, fecha y hora, y una captura sin datos personales a la
+vista. Sin contraseñas ni RUT completos.
+
+### 18.5 Respuestas frecuentes del primer nivel
+
+| Consulta | Respuesta |
+|---|---|
+| «Mi cuenta está bloqueada» | Tras 5 intentos fallidos, el inicio de sesión se bloquea por 15 minutos. Esperar y reintentar, o recuperar la contraseña. |
+| «No veo una opción del menú» | El menú depende del perfil (Administrador, Coordinador o Funcionario). Revisar el perfil de la cuenta en Seguridad › Usuarios. |
+| «No puedo editar el período» | Un período cerrado ya no se modifica: es una regla, no un error. |
+| «No puedo cargar una actividad de la semana pasada» | Las actividades se ingresan hasta el lunes siguiente (sección 17.2). |
+| «Mi actividad no suma puntaje» | Solo suman las actividades aprobadas por el coordinador que puntúan y están dentro del período. Revisar su estado de verificación. |
+| «SGR Móvil me pide iniciar sesión otra vez» | El acceso dura 30 minutos y se renueva solo hasta 8 horas; después hay que volver a ingresar. |
+
+### 18.6 Después de la transferencia
+
+Durante la operación asistida (sección 12.2, etapa 4), el equipo saliente
+atiende los niveles 2 y 3 junto al receptor. Desde el cierre, todos los
+niveles quedan a cargo del receptor, con los titulares y suplentes del acta
+(sección 12.5).
