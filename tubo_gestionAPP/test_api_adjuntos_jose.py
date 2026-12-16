@@ -229,7 +229,11 @@ class PruebasAPIEvidenciasJose(APITestCase):
             )
 
         finally:
-            respuesta.close()
+            # Consumir el stream pendiente permite que Django
+            # cierre la respuesta sin invalidar la conexion de prueba.
+            if respuesta.streaming and not respuesta.closed:
+                for _ in respuesta.streaming_content:
+                    pass
 
     def test_CP_JOS_004_descarga_con_jwt(self):
         """
@@ -394,7 +398,11 @@ class PruebasAPIEvidenciasJose(APITestCase):
             )
 
         finally:
-            respuesta.close()
+            # Consumir el stream pendiente permite que Django
+            # cierre la respuesta sin invalidar la conexion de prueba.
+            if respuesta.streaming and not respuesta.closed:
+                for _ in respuesta.streaming_content:
+                    pass
 
     def test_CP_JOS_015_swagger_documenta_descarga(self):
         """
