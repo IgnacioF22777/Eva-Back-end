@@ -524,8 +524,8 @@ Windows).
    ```bash
    pip install -r requirements.txt
    ```
-   `requirements.txt` fija las versiones exactas (Python 3.13 y Django
-   5.2.20 desde el PR #56; la EC2 tiene 5.2.19 hasta el próximo despliegue). Si el entorno tiene otra versión instalada, `manage.py check`,
+   `requirements.txt` fija las versiones exactas que corren en la EC2
+   (Python 3.13 y Django 5.2.20). Si el entorno tiene otra versión instalada, `manage.py check`,
    `runserver`, `migrate` y las pruebas lo advierten (`sgr.W002`), sin
    detener la aplicación.
 4. Crear el archivo `.env` a partir del ejemplo versionado
@@ -744,13 +744,13 @@ actual y se proponen como trabajo futuro:
   (3306) y Gunicorn (socket Unix) no se exponen.
 - Despliegue validado con respaldo previo de la base, migraciones, recolección
   de estáticos y reinicio de Gunicorn.
-- Último despliegue: 13-12-2026, PR #51 a #54 y commit `ff3ab86` (perfiles
-  «Coordinador» y «Funcionario» en pantalla), con respaldo previo. Revisado el
-  16-12-2026: servicios activos, 0 migraciones pendientes y certificado
-  vigente hasta el 22-02-2027. `main` ya está en `71615e2` (PR #55 y #56,
-  Django 5.2.20), pendiente de despliegue. El historial de despliegues y
-  mantenciones está en el
+- Último despliegue: 16-12-2026, commit `71615e2` (PR #55 y #56, Django
+  5.2.20), con respaldo previo. Revisado el 17-12-2026: servicios activos,
+  0 migraciones pendientes y certificado vigente hasta el 22-02-2027. El
+  historial de despliegues y mantenciones está en el
   [plan de mantención](docs/PLAN_MANTENCION_Y_TRANSFERENCIA.md), sección 14.
+- Despliegue del 13-12-2026: PR #51 a #54 y commit `ff3ab86` (perfiles
+  «Coordinador» y «Funcionario» en pantalla), con respaldo previo.
 - Despliegue del 08-12-2026: integración EVA 4 (PR #50, commit `852a640`),
   con las migraciones `actividadesAPP 0003` y `tubo_gestionAPP 0008` a
   `0010` y respaldo completo previo (base, código, evidencias y

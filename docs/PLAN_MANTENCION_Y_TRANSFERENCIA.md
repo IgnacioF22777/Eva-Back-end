@@ -7,7 +7,7 @@ Sistema de Gestión de Resultados (SGR), Municipalidad de La Serena.
 | Versión | 1.1, 16-12-2026 (la 1.0 es del 11-12-2026) |
 | Elaboró | Ignacio Figueroa (calidad del software y documentación técnica) |
 | Revisa | José Ignacio Villalobos (líder técnico y administrador de AWS) |
-| Estado del sistema | `main` en el commit `71615e2` (cierre de la EVA 4, con los PR #55 y #56). En el servidor está desplegado `ff3ab86` (13-12-2026); `71615e2` queda para el próximo despliegue. |
+| Estado del sistema | `main` en el commit `71615e2` (cierre de la EVA 4, con los PR #55 y #56), desplegado el 16-12-2026 |
 
 Documentos relacionados: [guía de instalación](GUIA_INSTALACION.md),
 [diagramas](diagramas/README.md), [demostración y limpieza](DEMOSTRACION_Y_LIMPIEZA.md),
@@ -63,7 +63,7 @@ por capas y modelo de datos principal.
 | Servidor web | Nginx 1.30.4 (HTTP → HTTPS, HTTP/2) | `/etc/nginx/conf.d/eva.conf` | 30-06-2029 |
 | Servidor de aplicación | Gunicorn 23.0.0, 3 *workers*, servicio `systemd` | `/etc/systemd/system/gunicorn.service` | — |
 | Lenguaje | Python 3.13.15 | `~/Eva-Back-end/venv313` | 30-06-2029 (paquete de Amazon Linux) |
-| Framework | Django 5.2.20 LTS en `main` (PR #56); el servidor tiene 5.2.19 hasta el próximo despliegue | `requirements.txt` | Abril de 2028 |
+| Framework | Django 5.2.20 LTS (PR #56, desplegado el 16-12-2026) | `requirements.txt` | Abril de 2028 |
 | Base de datos | MariaDB 10.5.29, solo en `127.0.0.1:3306`, base `evaluacion_db` | Servidor | **Sin soporte desde el 24-06-2025** (ver sección 7) |
 | Certificado HTTPS | Let's Encrypt para `44-217-180-71.sslip.io` | `/etc/letsencrypt/` | Vence el 22-02-2027; se renueva solo (`certbot-renew.timer`) |
 | Evidencias | Archivos de avances y actividades | `~/Eva-Back-end/media/` | — |
@@ -180,8 +180,8 @@ Recomendación: marcar cada versión desplegada con una etiqueta de Git para
 saber siempre qué está en el servidor y volver atrás rápido:
 
 ```bash
-git tag -a despliegue-2026-12-13 ff3ab86 -m "Cierre EVA 4: PR #51 a #54 y nombres de perfiles"
-git push origin despliegue-2026-12-13
+git tag -a despliegue-2026-12-16 71615e2 -m "Cierre EVA 4: Django 5.2.20 (PR #55 y #56)"
+git push origin despliegue-2026-12-16
 ```
 
 ---
@@ -194,7 +194,7 @@ Fechas consultadas el 11-12-2026 (revisadas el 16-12-2026) con `dnf supportinfo`
 | Componente | Versión actual | Fin de soporte | Acción | Cuándo |
 |---|---|---|---|---|
 | MariaDB | 10.5.29 | **Vencido (24-06-2025)**: ya no recibe parches de seguridad | Migrar a MariaDB 11.4 (paquete `mariadb114-server`, soporte hasta el 29-05-2029) | Antes de la transferencia |
-| Django | 5.2.19 LTS en el servidor y 5.2.20 en `main` | Abril de 2028 | Desplegar la 5.2.20, que ya está en `main`. Después, migrar a Django 6.2 LTS (sale en abril de 2027, soporte hasta abril de 2030). Las versiones nuevas de Django no aceptan MariaDB 10.5, por lo que la migración de MariaDB va primero. | 5.2.20: próximo despliegue. 6.2: segundo semestre de 2027 |
+| Django | 5.2.20 LTS | Abril de 2028 | Migrar a Django 6.2 LTS (sale en abril de 2027, soporte hasta abril de 2030). Las versiones nuevas de Django no aceptan MariaDB 10.5, por lo que la migración de MariaDB va primero. | Segundo semestre de 2027 |
 | Amazon Linux 2023 | 2023.12 | 30-06-2029 | Migrar a la versión siguiente de Amazon Linux en una instancia nueva (guía, Parte B). | 2028 |
 | Python | 3.13.15 | 30-06-2029 (paquete de Amazon Linux) | Se actualiza junto con el sistema operativo. | 2028 |
 | Nginx | 1.30.4 | 30-06-2029 | Se actualiza con `dnf`. | Mensual |
@@ -221,7 +221,7 @@ Primero se prueba en una copia; nunca directo en el servidor en uso:
 
 ## 8. Respaldos y recuperación
 
-| | Hoy (16-12-2026) | Objetivo |
+| | Hoy (17-12-2026) | Objetivo |
 |---|---|---|
 | Frecuencia | Manual, antes de cada despliegue | Diaria y automática (guía, D2), más el respaldo de cada despliegue |
 | Contenido | Base de datos (y en el despliegue del 08-12-2026, también código, `media/`, `.env` y el commit anterior) | Base de datos y `media/` a diario; `.env`, `eva.conf` y `gunicorn.service` en cada cambio de configuración |
@@ -361,7 +361,6 @@ La transferencia se da por aceptada cuando:
 ### 12.4 Lista de verificación
 
 - [ ] PR abiertos cerrados o fusionados y versión etiquetada.
-- [ ] La versión de `main` es la que está en el servidor (al 16-12-2026 falta desplegar `71615e2`).
 - [ ] MariaDB migrada a una versión con soporte (sección 7).
 - [ ] Respaldo automático diario activo y copia fuera del servidor (guía, D2).
 - [ ] Memoria de intercambio creada (guía, B2).
@@ -429,8 +428,10 @@ tarea mensual.
 | 13-12-2026 | Despliegue | PR #51 a #54 (pruebas OWASP, validación de cálculos, documentación y pruebas de navegador) | Equipo | `~/respaldos_sgr/pre_pr51_54_…` | Correcto |
 | 13-12-2026 | Despliegue | Commit `ff3ab86`: perfiles «Coordinador» y «Funcionario» en pantalla | Equipo | `~/respaldos_sgr/pre_nombres_perfiles_…` | Correcto; 0 migraciones pendientes al 16-12-2026 |
 | 14-12-2026 | Prueba de carga | Caso CM-006 (DEF-20) en el servidor en uso, con una cuenta de prueba: 50 inicios de sesión en 5 s y llegada escalonada en 60 s | Ignacio Figueroa | No aplica (sin cambios) | p95 global de 2,11 s y 1,26 s; el inicio de sesión sigue lento con carga (DEF-20 abierto) |
-| 16-12-2026 | Fusión | PR #55 (cierre de conexiones en las pruebas con MariaDB) y PR #56 (Django 5.2.20) en `main` (`71615e2`) | José Ignacio Villalobos (fusión) e Ignacio Figueroa (revisión) | No aplica (aún sin desplegar) | 1.021 pruebas de Django y 21 de navegador OK |
-| 16-12-2026 | Revisión preventiva | Servidor en modo lectura y verificación B8 desde afuera: servicios, disco, certificado, migraciones y direcciones | Ignacio Figueroa | No aplica (sin cambios) | Correcto; queda por desplegar `71615e2` |
+| 16-12-2026 | Fusión | PR #55 (cierre de conexiones en las pruebas con MariaDB) y PR #56 (Django 5.2.20) en `main` (`71615e2`) | José Ignacio Villalobos (fusión) e Ignacio Figueroa (revisión) | No aplica (sin cambios en el servidor) | 1.021 pruebas de Django y 21 de navegador OK |
+| 16-12-2026 | Revisión preventiva | Servidor en modo lectura y verificación B8 desde afuera: servicios, disco, certificado, migraciones y direcciones | Ignacio Figueroa | No aplica (sin cambios) | Correcto (antes del despliegue de `71615e2`) |
+| 16-12-2026 | Despliegue | Commit `71615e2`: PR #55 y #56 (Django 5.2.20) | José Ignacio Villalobos | `~/respaldos_sgr/seguridad_eva4…` | Correcto |
+| 17-12-2026 | Verificación | Verificación B8 después del despliegue, desde fuera de AWS y por SSH en modo lectura | Ignacio Figueroa | No aplica (sin cambios) | Correcto: Django 5.2.20, servicios activos, 0 migraciones pendientes y `check --deploy` sin errores |
 
 ---
 

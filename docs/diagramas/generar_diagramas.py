@@ -118,8 +118,8 @@ def flecha(c, puntos, discontinua=False, punta=True, abierta=False, grosor=1.4, 
 def despliegue():
     c = Lienzo(1640, 1060, "Diagrama de despliegue del SGR en AWS")
     texto(c, 30, 40, "Diagrama de despliegue (vista física) — SGR en AWS", tam=22, peso="bold")
-    texto(c, 30, 64, "Estado verificado en el servidor el 16-12-2026 · desplegado: commit ff3ab86 · main ya está en "
-                     "71615e2 (Django 5.2.20, PR #55 y #56), pendiente de despliegue", tam=13, color="#607D8B")
+    texto(c, 30, 64, "Estado verificado en el servidor el 17-12-2026 · main en el commit 71615e2 (cierre EVA 4), "
+                     "desplegado el 16-12-2026", tam=13, color="#607D8B")
 
     # Externos
     caja(c, 1330, 12, 260, 84, "#F6F8FA", "#24292F", "GitHub",
@@ -170,7 +170,7 @@ def despliegue():
     texto(c, 916, 284, "Gunicorn 23.0.0 · 3 workers", tam=13, peso="bold")
     texto(c, 916, 302, "servicio systemd gunicorn.service", tam=11.5, color=GRIS)
     caja(c, 918, 318, 384, 356, "#FFFFFF", "#81C784", rx=6)
-    texto(c, 932, 340, "Django 5.2.19 LTS · Python 3.13.15 (venv313)", tam=12.5, peso="bold")
+    texto(c, 932, 340, "Django 5.2.20 LTS · Python 3.13.15 (venv313)", tam=12.5, peso="bold")
     texto(c, 932, 358, "API REST: DRF + Simple JWT · Swagger en /api/swagger/", tam=11, color=GRIS)
     apps = [
         "apiAPP", "actividadesAPP", "alertasAPP", "atencionSocialAPP", "beneficiosAPP", "comunidadAPP",
@@ -198,7 +198,7 @@ def despliegue():
     texto(c, 845, 764, "SQL", tam=11, ancla="middle", color=GRIS)
 
     # Columna 3
-    carpeta(c, 1360, 260, 200, 92, "~/Eva-Back-end", ["repositorio Git (main)", "desplegado: ff3ab86"])
+    carpeta(c, 1360, 260, 200, 92, "~/Eva-Back-end", ["repositorio Git (main)", "commit 71615e2"])
     carpeta(c, 1360, 390, 200, 66, ".env (permisos 600)", ["configuración y secretos"])
     carpeta(c, 1360, 490, 200, 66, "media/", ["evidencias subidas"])
     carpeta(c, 1360, 740, 200, 190, "Respaldos",
@@ -250,7 +250,7 @@ def secuencia():
     c = Lienzo(1400, 1190, "Secuencia de inicio de sesión de SGR Móvil y paso a la web")
     texto(c, 30, 40, "Secuencia: inicio de sesión de SGR Móvil y paso a la web", tam=22, peso="bold")
     texto(c, 30, 64, "HTTPS · tokens JWT (Simple JWT): acceso 30 minutos y renovación 8 horas · "
-                     "estado al 16-12-2026", tam=13, color="#607D8B")
+                     "estado al 17-12-2026", tam=13, color="#607D8B")
     X_FUN, X_APP, X_SRV, X_BD = 110, 420, 960, 1270
     participantes = [
         (X_FUN, 160, "Funcionario", "usuario del SGR"),
@@ -404,7 +404,7 @@ def flujo():
 def arquitectura():
     c = Lienzo(1500, 1060, "Arquitectura lógica del SGR por capas")
     texto(c, 30, 40, "Arquitectura lógica del SGR (vista por capas)", tam=22, peso="bold")
-    texto(c, 30, 64, "Estado al 16-12-2026 · main 71615e2 · 16 aplicaciones Django · dónde corre cada "
+    texto(c, 30, 64, "Estado al 17-12-2026 · main 71615e2 · 16 aplicaciones Django · dónde corre cada "
                      "parte: diagrama de despliegue", tam=13, color="#607D8B")
     capas = [
         (84, 214, "#F7F9FC", "#D0D7E2", "Clientes"),
@@ -533,7 +533,7 @@ def entidad(c, x, y, nombre, app, campos, w=230, relleno="#E3F2FD", nuevos=(), n
 def modelo_datos():
     c = Lienzo(1620, 980, "Modelo de datos principal del SGR")
     texto(c, 30, 40, "Modelo de datos principal del SGR", tam=22, peso="bold")
-    texto(c, 30, 64, "Tablas propias de la matriz y del tubo de compromisos · estado al 16-12-2026 "
+    texto(c, 30, 64, "Tablas propias de la matriz y del tubo de compromisos · estado al 17-12-2026 "
                      "(main 71615e2) · el detalle completo está en los models.py", tam=13, color="#607D8B")
     c.add('<rect x="20" y="80" width="1040" height="812" rx="10" fill="#F7F9FC" stroke="#D0D7E2" stroke-width="1.2"/>')
     texto(c, 36, 100, "Matriz SGR: metas, registro diario y puntaje", tam=13, peso="bold", color="#34495E")

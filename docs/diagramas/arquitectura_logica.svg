@@ -6,7 +6,7 @@
 </defs>
 <rect width="1500" height="1060" fill="#FFFFFF"/>
 <text x="30" y="40" font-size="22" font-weight="bold" fill="#263238" text-anchor="start">Arquitectura lógica del SGR (vista por capas)</text>
-<text x="30" y="64" font-size="13" font-weight="normal" fill="#607D8B" text-anchor="start">Estado al 16-12-2026 · main 71615e2 · 16 aplicaciones Django · dónde corre cada parte: diagrama de despliegue</text>
+<text x="30" y="64" font-size="13" font-weight="normal" fill="#607D8B" text-anchor="start">Estado al 17-12-2026 · main 71615e2 · 16 aplicaciones Django · dónde corre cada parte: diagrama de despliegue</text>
 <rect x="20" y="84" width="1180" height="130" rx="10" fill="#F7F9FC" stroke="#D0D7E2" stroke-width="1.2"/>
 <text x="36" y="104" font-size="13" font-weight="bold" fill="#34495E" text-anchor="start">Clientes</text>
 <rect x="20" y="230" width="1180" height="170" rx="10" fill="#F4F8FF" stroke="#C9D6EA" stroke-width="1.2"/>

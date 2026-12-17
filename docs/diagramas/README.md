@@ -1,7 +1,8 @@
 # Diagramas del SGR
 
-Diagramas de la documentación técnica (EVA 4), actualizados el 16-12-2026
-con datos verificados en el servidor y en el código de `main` (71615e2).
+Diagramas de la documentación técnica (EVA 4), actualizados el 17-12-2026
+con datos verificados en el servidor y en el código de `main` (71615e2, desplegado
+el 16-12-2026).
 
 | Diagrama | Archivo | Qué muestra | Se usa en |
 |---|---|---|---|

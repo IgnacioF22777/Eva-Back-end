@@ -4,8 +4,9 @@ Guía paso a paso para instalar el Sistema de Gestión de Resultados (SGR) en un
 equipo local y en un servidor AWS EC2, actualizarlo, respaldarlo y verificarlo.
 
 Última actualización: 16-12-2026, versión definitiva del cierre de la EVA 4
-(Django 5.2.20 en `main`, 1.042 pruebas automatizadas, verificación del
-servidor del 16-12-2026 y configuración inicial del sistema en la Parte G).
+(Django 5.2.20 desplegado el 16-12-2026, 1.042 pruebas automatizadas,
+verificación del servidor del 17-12-2026 y configuración inicial del sistema
+en la Parte G).
 Versión anterior: 11-12-2026 (versiones verificadas en el servidor, revisión
 de seguridad con `check --deploy`, aplicación SGR Móvil, memoria de
 intercambio y respaldo automático recomendados).
@@ -16,10 +17,10 @@ y [diagramas](diagramas/README.md).
 > **Nunca** escribas contraseñas reales en este documento, en el repositorio ni
 > en el informe. Donde aparece `<…>` va un valor que defines tú.
 
-| Componente | Versión requerida | Instalada en el servidor (verificado el 16-12-2026) |
+| Componente | Versión requerida | Instalada en el servidor (verificado el 17-12-2026) |
 |---|---|---|
 | Python | 3.13 | 3.13.15 (entorno `venv313`) |
-| Django | 5.2 LTS: 5.2.20 en `requirements.txt` desde el PR #56 | 5.2.19; la 5.2.20 se instala en el próximo despliegue (Parte C) |
+| Django | 5.2 LTS (ver `requirements.txt`) | 5.2.20, desplegada el 16-12-2026 |
 | Base de datos | MariaDB 10.5+ o MySQL 8 | MariaDB 10.5.29 |
 | Servidor web | Nginx + Gunicorn | Nginx 1.30.4 y Gunicorn 23.0.0 (3 workers) |
 | Sistema operativo | Amazon Linux 2023 | Amazon Linux 2023.12 |
@@ -235,7 +236,7 @@ echo '/swapfile swap swap defaults 0 0' | sudo tee -a /etc/fstab
 swapon --show                              # debe listar /swapfile
 ```
 
-> Al 16-12-2026 el servidor **no** tiene memoria de intercambio. Queda
+> Al 17-12-2026 el servidor **no** tiene memoria de intercambio. Queda
 > recomendado en el [plan de mantención](PLAN_MANTENCION_Y_TRANSFERENCIA.md).
 
 ### B3. MariaDB
@@ -382,9 +383,9 @@ sudo nginx -t && sudo systemctl reload nginx
 
 Antes de activar HTTPS (B9) las direcciones son `http://<IP>/…`; después,
 `https://<dominio>/…`. La última columna es el resultado del servidor del
-proyecto el 16-12-2026 (`https://44-217-180-71.sslip.io`, commit `ff3ab86`).
+proyecto el 17-12-2026 (`https://44-217-180-71.sslip.io`, commit `71615e2`).
 
-| Comprobación | Resultado esperado | 16-12-2026 |
+| Comprobación | Resultado esperado | 17-12-2026 |
 |---|---|---|
 | `/seguridad/login/` | 200, página con estilos | 200 |
 | `/admin/` | 404 (Django Admin cerrado) | 404 |
@@ -790,7 +791,7 @@ La guía debe probarla una persona distinta de quien la escribió.
 | A. Local | Ignacio Figueroa (caso CM-007, siguiendo la guía al pie de la letra) | 26-11-2026 | Aprobada en Linux (EC2, carpeta, entorno y base nuevos): `pip install`, `migrate`, `crear_roles`, `createsuperuser`, datos de ejemplo y demo, `check` sin advertencias, ingreso con el superusuario y 818 pruebas OK en 34 s. Incidencia: esta sección decía 691 pruebas (DEF-19, corregido). `importar_organizaciones` no se ejecutó porque la planilla no está en el repositorio. Pendiente: que la pruebe una persona distinta del autor y en Windows. |
 | B. Servidor nuevo | | | |
 | A7. Pruebas automatizadas | Ignacio Figueroa | 16-12-2026 | Aprobada en `main` `71615e2` con Django 5.2.20: 1.021 pruebas de Django en 44 s y 21 de navegador en Chrome en 55 s, todas OK. |
-| B8. Verificación del servidor en uso | Ignacio Figueroa | 16-12-2026 | Aprobada desde fuera de AWS y por SSH en modo lectura, con los mismos resultados del 11-12-2026 (tabla de B8): servicios activos, 0 migraciones pendientes (commit `ff3ab86`), `check --deploy` sin errores y certificado vigente por 67 días. Sigue sin memoria de intercambio. |
+| B8. Verificación del servidor en uso | Ignacio Figueroa | 17-12-2026 | Aprobada después del despliegue de `71615e2` (Django 5.2.20), desde fuera de AWS y por SSH en modo lectura: todas las comprobaciones de la tabla de B8 con el resultado esperado, servicios activos, 0 migraciones pendientes y `check --deploy` sin errores. El 16-12-2026, antes del despliegue (`ff3ab86`), también se aprobó, con el certificado vigente por 67 días. Sigue sin memoria de intercambio. |
 | B8. Verificación del servidor en uso | Ignacio Figueroa | 11-12-2026 | Aprobada desde fuera de AWS y por SSH en modo lectura: login 200, `/admin/` y `/media/` 404, `/phpmyadmin/` no accesible, Swagger 200, `/api/yo/` sin token 401, HTTP → 301 a HTTPS, cabeceras de seguridad presentes, servicios activos, 0 migraciones pendientes (commit `852a640`) y certificado vigente hasta el 22-02-2027. Observaciones para el plan de mantención: sin memoria de intercambio y sin respaldo automático. |
 | C. Actualización | Ignacio Figueroa | 25-11-2026 | Despliegue del commit `1a9b883` (PR #30) con respaldo previo `evaluacion_db_pre_pr30_20261125_130201.sql`. |
 | D. Respaldo y restauración | Ignacio Figueroa (caso CM-008) | 26-11-2026 | Aprobada: «Dump completed», restauración sin errores en `restauracion_prueba`, 44 tablas y 4.319 registros idénticos a la base original; base de prueba eliminada. |
