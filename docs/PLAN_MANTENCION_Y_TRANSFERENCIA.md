@@ -7,7 +7,7 @@ Sistema de Gestión de Resultados (SGR), Municipalidad de La Serena.
 | Versión | 1.1, 16-12-2026 (la 1.0 es del 11-12-2026) |
 | Elaboró | Ignacio Figueroa (calidad del software y documentación técnica) |
 | Revisa | José Ignacio Villalobos (líder técnico y administrador de AWS) |
-| Estado del sistema | `main` en el commit `71615e2` (cierre de la EVA 4, con los PR #55 y #56), desplegado el 16-12-2026 |
+| Estado del sistema | `main` en el commit `e596eaf` (cierre de la EVA 4, con los PR #58 a #60 del 17-12-2026). En el servidor está `71615e2`, desplegado el 16-12-2026; `e596eaf` queda para el próximo despliegue. |
 
 Documentos relacionados: [guía de instalación](GUIA_INSTALACION.md),
 [diagramas](diagramas/README.md), [demostración y limpieza](DEMOSTRACION_Y_LIMPIEZA.md),
@@ -432,6 +432,7 @@ tarea mensual.
 | 16-12-2026 | Revisión preventiva | Servidor en modo lectura y verificación B8 desde afuera: servicios, disco, certificado, migraciones y direcciones | Ignacio Figueroa | No aplica (sin cambios) | Correcto (antes del despliegue de `71615e2`) |
 | 16-12-2026 | Despliegue | Commit `71615e2`: PR #55 y #56 (Django 5.2.20) | José Ignacio Villalobos | `~/respaldos_sgr/seguridad_eva4…` | Correcto |
 | 17-12-2026 | Verificación | Verificación B8 después del despliegue, desde fuera de AWS y por SSH en modo lectura | Ignacio Figueroa | No aplica (sin cambios) | Correcto: Django 5.2.20, servicios activos, 0 migraciones pendientes y `check --deploy` sin errores |
+| 17-12-2026 | Fusión | PR #58 (pruebas de seguridad de la API y tokens sin caché), #59 (manual de usuario) y #60 (seguridad y normativas), de Camilo Villalobos, en `main` (`e596eaf`) | Ignacio Figueroa (revisión y fusión) | No aplica (sin cambios en el servidor) | 1.036 pruebas de Django y 21 de navegador OK; flujo de SGR Móvil sin cambios |
 
 ---
 
@@ -495,7 +496,7 @@ las personas (sección 15.1).
 |---|---|---|
 | GitHub (repositorio, *issues* y Pull Requests) | Código, solicitudes de cambio y revisión | Secciones 6 y 18 |
 | GitHub Actions («Pruebas») | `check`, migraciones faltantes, batería de Django y 21 pruebas de navegador en cada PR | `.github/workflows/pruebas.yml` |
-| Batería de pruebas de Django | Pruebas unitarias, de integración y de la API (1.021 al 16-12-2026) | `python manage.py test --settings=config.settings_pruebas` (guía, A7) |
+| Batería de pruebas de Django | Pruebas unitarias, de integración y de la API (1.036 al 17-12-2026) | `python manage.py test --settings=config.settings_pruebas` (guía, A7) |
 | Selenium con Chrome o Edge | 21 pruebas de navegador: inicio de sesión, perfiles, actividades, evidencias y períodos | `--tag selenium` (guía, A7) |
 | `tools/prueba_estres.py` | Prueba de carga (caso CM-006) | Antes de cambiar el tamaño del servidor o la cantidad de *workers* |
 | Swagger y ReDoc (drf-spectacular) | Probar y documentar la API | `/api/swagger/` y `/api/redoc/` |

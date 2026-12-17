@@ -118,8 +118,8 @@ def flecha(c, puntos, discontinua=False, punta=True, abierta=False, grosor=1.4, 
 def despliegue():
     c = Lienzo(1640, 1060, "Diagrama de despliegue del SGR en AWS")
     texto(c, 30, 40, "Diagrama de despliegue (vista física) — SGR en AWS", tam=22, peso="bold")
-    texto(c, 30, 64, "Estado verificado en el servidor el 17-12-2026 · main en el commit 71615e2 (cierre EVA 4), "
-                     "desplegado el 16-12-2026", tam=13, color="#607D8B")
+    texto(c, 30, 64, "Estado verificado en el servidor el 17-12-2026 · desplegado: commit 71615e2 (16-12-2026), "
+                     "con Django 5.2.20", tam=13, color="#607D8B")
 
     # Externos
     caja(c, 1330, 12, 260, 84, "#F6F8FA", "#24292F", "GitHub",
@@ -404,7 +404,7 @@ def flujo():
 def arquitectura():
     c = Lienzo(1500, 1060, "Arquitectura lógica del SGR por capas")
     texto(c, 30, 40, "Arquitectura lógica del SGR (vista por capas)", tam=22, peso="bold")
-    texto(c, 30, 64, "Estado al 17-12-2026 · main 71615e2 · 16 aplicaciones Django · dónde corre cada "
+    texto(c, 30, 64, "Estado al 17-12-2026 · main e596eaf · 16 aplicaciones Django · dónde corre cada "
                      "parte: diagrama de despliegue", tam=13, color="#607D8B")
     capas = [
         (84, 214, "#F7F9FC", "#D0D7E2", "Clientes"),
@@ -534,7 +534,7 @@ def modelo_datos():
     c = Lienzo(1620, 980, "Modelo de datos principal del SGR")
     texto(c, 30, 40, "Modelo de datos principal del SGR", tam=22, peso="bold")
     texto(c, 30, 64, "Tablas propias de la matriz y del tubo de compromisos · estado al 17-12-2026 "
-                     "(main 71615e2) · el detalle completo está en los models.py", tam=13, color="#607D8B")
+                     "(main e596eaf) · el detalle completo está en los models.py", tam=13, color="#607D8B")
     c.add('<rect x="20" y="80" width="1040" height="812" rx="10" fill="#F7F9FC" stroke="#D0D7E2" stroke-width="1.2"/>')
     texto(c, 36, 100, "Matriz SGR: metas, registro diario y puntaje", tam=13, peso="bold", color="#34495E")
     c.add('<rect x="1080" y="80" width="530" height="812" rx="10" fill="#FFFAF2" stroke="#EEDDC4" stroke-width="1.2"/>')

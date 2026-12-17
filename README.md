@@ -594,12 +594,13 @@ python manage.py test --settings=config.settings_pruebas
 
 ### Último resultado registrado
 
-**1.042 pruebas OK** en `main` (`71615e2`, cierre de la EVA 4): 1.021 de
+**1.057 pruebas OK** en `main` (`e596eaf`, con los PR #58 a #60): 1.036 de
 Django y 21 de navegador (Selenium, etiqueta `selenium`). Cómo correr cada
 grupo: [guía de instalación, A7](docs/GUIA_INSTALACION.md).
 
 | Fecha | Entorno | Resultado |
 |---|---|---|
+| 17-12-2026 | Equipo local: SQLite en memoria, Python 3.13, Django 5.2.20, `main` (`e596eaf`, con los PR #58 a #60) | 1.036 OK y 21 de navegador OK en Chrome |
 | 16-12-2026 | Equipo local: SQLite en memoria, Python 3.13, Django 5.2.20, `main` (`71615e2`, con los PR #55 y #56) | 1.021 OK y 21 de navegador OK en Chrome |
 | 14-12-2026 | Equipo local: SQLite en memoria, Python 3.13, `main` (`ff3ab86`) | 1.019 OK y 21 de navegador OK en Chrome y en Edge |
 | 11-12-2026 | Equipo local: SQLite en memoria, Python 3.13, `main` (`852a640`) combinado con los PR #51 y #52 | 1010 OK, sin migraciones faltantes |
@@ -749,6 +750,8 @@ actual y se proponen como trabajo futuro:
   0 migraciones pendientes y certificado vigente hasta el 22-02-2027. El
   historial de despliegues y mantenciones está en el
   [plan de mantención](docs/PLAN_MANTENCION_Y_TRANSFERENCIA.md), sección 14.
+- `main` ya está en `e596eaf` (PR #58 a #60, 17-12-2026: pruebas de seguridad
+  de la API, tokens sin caché y documentación), pendiente de despliegue.
 - Despliegue del 13-12-2026: PR #51 a #54 y commit `ff3ab86` (perfiles
   «Coordinador» y «Funcionario» en pantalla), con respaldo previo.
 - Despliegue del 08-12-2026: integración EVA 4 (PR #50, commit `852a640`),

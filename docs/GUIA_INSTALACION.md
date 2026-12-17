@@ -4,7 +4,7 @@ Guía paso a paso para instalar el Sistema de Gestión de Resultados (SGR) en un
 equipo local y en un servidor AWS EC2, actualizarlo, respaldarlo y verificarlo.
 
 Última actualización: 16-12-2026, versión definitiva del cierre de la EVA 4
-(Django 5.2.20 desplegado el 16-12-2026, 1.042 pruebas automatizadas,
+(Django 5.2.20 desplegado el 16-12-2026, 1.057 pruebas automatizadas,
 verificación del servidor del 17-12-2026 y configuración inicial del sistema
 en la Parte G).
 Versión anterior: 11-12-2026 (versiones verificadas en el servidor, revisión
@@ -172,15 +172,15 @@ python manage.py test                                  # sobre MariaDB (usa el .
 python manage.py test --settings=config.settings_pruebas   # sin MariaDB ni .env (SQLite en memoria)
 ```
 
-Resultado esperado al 16-12-2026 en `main` (commit `71615e2`, cierre de la
-EVA 4): **1.042 pruebas OK**, 1.021 de Django y 21 de navegador. Cada PR
+Resultado esperado al 17-12-2026 en `main` (commit `e596eaf`, con los PR #58
+a #60): **1.057 pruebas OK**, 1.036 de Django y 21 de navegador. Cada PR
 que agrega pruebas debe actualizar este número.
 
 Las pruebas de navegador (etiqueta `selenium`) abren Chrome o Edge; si no hay
 ninguno instalado, se omiten. Para correr cada grupo por separado:
 
 ```bash
-python manage.py test --settings=config.settings_pruebas --exclude-tag selenium   # 1.021 de Django
+python manage.py test --settings=config.settings_pruebas --exclude-tag selenium   # 1.036 de Django
 python manage.py test --settings=config.settings_pruebas --tag selenium           # 21 de navegador
 ```
 
@@ -790,6 +790,7 @@ La guía debe probarla una persona distinta de quien la escribió.
 |---|---|---|---|
 | A. Local | Ignacio Figueroa (caso CM-007, siguiendo la guía al pie de la letra) | 26-11-2026 | Aprobada en Linux (EC2, carpeta, entorno y base nuevos): `pip install`, `migrate`, `crear_roles`, `createsuperuser`, datos de ejemplo y demo, `check` sin advertencias, ingreso con el superusuario y 818 pruebas OK en 34 s. Incidencia: esta sección decía 691 pruebas (DEF-19, corregido). `importar_organizaciones` no se ejecutó porque la planilla no está en el repositorio. Pendiente: que la pruebe una persona distinta del autor y en Windows. |
 | B. Servidor nuevo | | | |
+| A7. Pruebas automatizadas | Ignacio Figueroa | 17-12-2026 | Aprobada en `main` `e596eaf` (PR #58 a #60): 1.036 pruebas de Django y 21 de navegador en Chrome, todas OK. |
 | A7. Pruebas automatizadas | Ignacio Figueroa | 16-12-2026 | Aprobada en `main` `71615e2` con Django 5.2.20: 1.021 pruebas de Django en 44 s y 21 de navegador en Chrome en 55 s, todas OK. |
 | B8. Verificación del servidor en uso | Ignacio Figueroa | 17-12-2026 | Aprobada después del despliegue de `71615e2` (Django 5.2.20), desde fuera de AWS y por SSH en modo lectura: todas las comprobaciones de la tabla de B8 con el resultado esperado, servicios activos, 0 migraciones pendientes y `check --deploy` sin errores. El 16-12-2026, antes del despliegue (`ff3ab86`), también se aprobó, con el certificado vigente por 67 días. Sigue sin memoria de intercambio. |
 | B8. Verificación del servidor en uso | Ignacio Figueroa | 11-12-2026 | Aprobada desde fuera de AWS y por SSH en modo lectura: login 200, `/admin/` y `/media/` 404, `/phpmyadmin/` no accesible, Swagger 200, `/api/yo/` sin token 401, HTTP → 301 a HTTPS, cabeceras de seguridad presentes, servicios activos, 0 migraciones pendientes (commit `852a640`) y certificado vigente hasta el 22-02-2027. Observaciones para el plan de mantención: sin memoria de intercambio y sin respaldo automático. |

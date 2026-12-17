@@ -6,7 +6,7 @@
 </defs>
 <rect width="1640" height="1060" fill="#FFFFFF"/>
 <text x="30" y="40" font-size="22" font-weight="bold" fill="#263238" text-anchor="start">Diagrama de despliegue (vista física) — SGR en AWS</text>
-<text x="30" y="64" font-size="13" font-weight="normal" fill="#607D8B" text-anchor="start">Estado verificado en el servidor el 17-12-2026 · main en el commit 71615e2 (cierre EVA 4), desplegado el 16-12-2026</text>
+<text x="30" y="64" font-size="13" font-weight="normal" fill="#607D8B" text-anchor="start">Estado verificado en el servidor el 17-12-2026 · desplegado: commit 71615e2 (16-12-2026), con Django 5.2.20</text>
 <rect x="1330" y="12" width="260" height="84" rx="8" fill="#F6F8FA" stroke="#24292F" stroke-width="1.5"/>
 <text x="1460.0" y="40.7" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">GitHub</text>
 <text x="1460.0" y="59.7" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">repositorio Eva-Back-end</text>

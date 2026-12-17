@@ -12,7 +12,7 @@ skinparam defaultFontName "Segoe UI"
 skinparam ArrowColor #37474F
 skinparam NodeBorderColor #263238
 
-title Diagrama de Despliegue (Vista Física) — SGR Municipalidad de La Serena en AWS\nEstado verificado el 17-12-2026 · main en el commit 71615e2, desplegado el 16-12-2026
+title Diagrama de Despliegue (Vista Física) — SGR Municipalidad de La Serena en AWS\nEstado verificado el 17-12-2026 · desplegado: commit 71615e2 (16-12-2026), con Django 5.2.20
 
 actor "Usuarios del SGR\n(navegador web)" as usuario
 node "SGR Móvil\n(aplicación Android)" as movil
