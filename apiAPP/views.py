@@ -1,6 +1,7 @@
 from django.core.cache import cache
 from django.db import transaction
 from django.db.models import ProtectedError, Q, RestrictedError
+from django.utils.cache import add_never_cache_headers
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import (
     OpenApiExample,
@@ -161,7 +162,22 @@ def actualizar(request, serializer_class, instancia):
 # AUTENTICACIÓN JWT
 # ============================================================
 
-class ObtenerTokenView(TokenObtainPairView):
+class SinCacheMixin:
+    """
+    Las respuestas que entregan tokens no se guardan en ninguna caché
+    (navegador, proxy ni CDN), como pide RFC 6749 §5.1 (Cache-Control:
+    no-store). Así un token no queda escrito en el disco de un equipo
+    compartido.
+    """
+
+    def finalize_response(self, request, response, *args, **kwargs):
+        response = super().finalize_response(request, response, *args, **kwargs)
+        add_never_cache_headers(response)
+        response["Pragma"] = "no-cache"
+        return response
+
+
+class ObtenerTokenView(SinCacheMixin, TokenObtainPairView):
     """
     Entrega el par de tokens JWT (access y refresh).
 
@@ -225,7 +241,7 @@ class ObtenerTokenView(TokenObtainPairView):
         "a ingresar la contraseña."
     ),
 )
-class RenovarTokenView(TokenRefreshView):
+class RenovarTokenView(SinCacheMixin, TokenRefreshView):
     pass
 
 
