@@ -297,7 +297,7 @@ Menú **Seguridad → Usuarios**, o el acceso rápido **Gestión de usuarios** d
 
 ### 6.3 Delegaciones y servicios
 
-Acceso rápido **Delegaciones y servicios** de su panel. La opción **Delegaciones** del menú muestra la vista pública.
+Menú **General → Delegaciones**, o el acceso rápido **Delegaciones y servicios** de su panel.
 
 ![Delegaciones](manual/img/33_delegaciones.jpg)
 
