@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1060" viewBox="0 0 1500 1060" font-family="Segoe UI, Arial, Helvetica, sans-serif" role="img" aria-label="Arquitectura lógica del SGR por capas">
+<title>Arquitectura lógica del SGR por capas</title>
+<defs>
+<marker id="punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#37474F"/></marker>
+<marker id="punta-abierta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#37474F" stroke-width="1.6"/></marker>
+</defs>
+<rect width="1500" height="1060" fill="#FFFFFF"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#263238" text-anchor="start">Arquitectura lógica del SGR (vista por capas)</text>
+<text x="30" y="64" font-size="13" font-weight="normal" fill="#607D8B" text-anchor="start">Estado al 17-12-2026 · main e596eaf · 16 aplicaciones Django · dónde corre cada parte: diagrama de despliegue</text>
+<rect x="20" y="84" width="1180" height="130" rx="10" fill="#F7F9FC" stroke="#D0D7E2" stroke-width="1.2"/>
+<text x="36" y="104" font-size="13" font-weight="bold" fill="#34495E" text-anchor="start">Clientes</text>
+<rect x="20" y="230" width="1180" height="170" rx="10" fill="#F4F8FF" stroke="#C9D6EA" stroke-width="1.2"/>
+<text x="36" y="250" font-size="13" font-weight="bold" fill="#34495E" text-anchor="start">Presentación y API</text>
+<rect x="20" y="416" width="1180" height="374" rx="10" fill="#F4FAF4" stroke="#CFE3CF" stroke-width="1.2"/>
+<text x="36" y="436" font-size="13" font-weight="bold" fill="#34495E" text-anchor="start">Lógica de negocio (aplicaciones Django)</text>
+<rect x="20" y="806" width="1180" height="184" rx="10" fill="#FFFAF2" stroke="#EEDDC4" stroke-width="1.2"/>
+<text x="36" y="826" font-size="13" font-weight="bold" fill="#34495E" text-anchor="start">Datos</text>
+<rect x="60" y="112" width="340" height="88" rx="8" fill="#FFFFFF" stroke="#607D8B" stroke-width="1.5"/>
+<text x="230.0" y="142.7" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">Navegador web</text>
+<text x="230.0" y="161.7" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">Administrador, Coordinador y Funcionario</text>
+<text x="230.0" y="179.2" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">HTML, Bootstrap y JavaScript</text>
+<rect x="440" y="112" width="340" height="88" rx="8" fill="#FFFFFF" stroke="#607D8B" stroke-width="1.5"/>
+<text x="610.0" y="142.7" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">SGR Móvil (Android)</text>
+<text x="610.0" y="161.7" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">inicia sesión con JWT y abre las</text>
+<text x="610.0" y="179.2" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">pantallas web con /api/sesion-web/</text>
+<rect x="820" y="112" width="340" height="88" rx="8" fill="#FFFFFF" stroke="#607D8B" stroke-width="1.5"/>
+<text x="990.0" y="142.7" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">Integraciones</text>
+<text x="990.0" y="161.7" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">Swagger (/api/swagger/) y</text>
+<text x="990.0" y="179.2" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">sistemas municipales futuros</text>
+<rect x="60" y="258" width="520" height="126" rx="8" fill="#E3F2FD" stroke="#1E88E5" stroke-width="1.5"/>
+<text x="320.0" y="290.2" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">Interfaz web (vistas y plantillas Django)</text>
+<text x="320.0" y="309.2" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">inicio de sesión y menú según el perfil</text>
+<text x="320.0" y="326.7" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">formularios con validación y token CSRF</text>
+<text x="320.0" y="344.2" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">exportación a Excel (openpyxl) y PDF (reportlab)</text>
+<text x="320.0" y="361.7" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">búsqueda en vivo y gráficos del dashboard</text>
+<rect x="620" y="258" width="540" height="126" rx="8" fill="#E8EAF6" stroke="#3949AB" stroke-width="1.5"/>
+<text x="890.0" y="290.2" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">API REST (apiAPP)</text>
+<text x="890.0" y="309.2" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">Django REST Framework + Simple JWT</text>
+<text x="890.0" y="326.7" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">mantenedores, T1 /api/asignaciones/ y T2 /api/avances/</text>
+<text x="890.0" y="344.2" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">JSON con códigos HTTP y ámbito por delegación</text>
+<text x="890.0" y="361.7" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">documentación OpenAPI 3 con drf-spectacular</text>
+<polyline points="230,200 230,256" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<polyline points="560,200 560,228 400,228 400,256" fill="none" stroke="#37474F" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#punta)"/>
+<polyline points="660,200 660,256" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<polyline points="990,200 990,256" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<text x="470" y="222" font-size="10.5" font-weight="normal" fill="#546E7A" text-anchor="start">sesión web</text>
+<text x="668" y="232" font-size="10.5" font-weight="normal" fill="#546E7A" text-anchor="start">JWT</text>
+<rect x="40" y="446" width="265" height="150" rx="8" fill="#FFFFFF" stroke="#43A047" stroke-width="1.5"/>
+<text x="172.5" y="482.7" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">Seguridad y acceso</text>
+<text x="172.5" y="501.7" font-size="11" font-weight="normal" fill="#1B5E20" text-anchor="middle">seguridadAPP</text>
+<text x="172.5" y="518.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">login con RUT o correo</text>
+<text x="172.5" y="535.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">bloqueo tras 5 intentos</text>
+<text x="172.5" y="552.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">contraseña temporal</text>
+<text x="172.5" y="569.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">perfiles, cargos y roles</text>
+<rect x="325" y="446" width="265" height="150" rx="8" fill="#FFFFFF" stroke="#43A047" stroke-width="1.5"/>
+<text x="457.5" y="482.7" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">Gestión SGR</text>
+<text x="457.5" y="501.7" font-size="11" font-weight="normal" fill="#1B5E20" text-anchor="middle">sgr_maestrosAPP</text>
+<text x="457.5" y="518.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">catálogo de actividades</text>
+<text x="457.5" y="535.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">períodos y días computables</text>
+<text x="457.5" y="552.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">metas por cargo</text>
+<text x="457.5" y="569.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">metas por funcionario</text>
+<rect x="610" y="446" width="265" height="150" rx="8" fill="#FFFFFF" stroke="#43A047" stroke-width="1.5"/>
+<text x="742.5" y="482.7" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">Registro y verificación</text>
+<text x="742.5" y="501.7" font-size="11" font-weight="normal" fill="#1B5E20" text-anchor="middle">actividadesAPP · alertasAPP</text>
+<text x="742.5" y="518.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">registro diario (R1 a R4)</text>
+<text x="742.5" y="535.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">verificación y evidencias</text>
+<text x="742.5" y="552.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">tubo de seguimiento y Mi matriz</text>
+<text x="742.5" y="569.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">alertas de registros (R6)</text>
+<rect x="895" y="446" width="265" height="150" rx="8" fill="#FFFFFF" stroke="#43A047" stroke-width="1.5"/>
+<text x="1027.5" y="482.7" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">Matriz y puntaje</text>
+<text x="1027.5" y="501.7" font-size="11" font-weight="normal" fill="#1B5E20" text-anchor="middle">matrizAPP · puntajeEquipoAPP</text>
+<text x="1027.5" y="518.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">ausencias (R9)</text>
+<text x="1027.5" y="535.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">felicitaciones y reclamos (R8)</text>
+<text x="1027.5" y="552.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">puntaje y semáforo (R10)</text>
+<text x="1027.5" y="569.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">dashboard de la delegación</text>
+<rect x="40" y="616" width="360" height="120" rx="8" fill="#FFFFFF" stroke="#43A047" stroke-width="1.5"/>
+<text x="220.0" y="646.2" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">Compromisos</text>
+<text x="220.0" y="665.2" font-size="11" font-weight="normal" fill="#1B5E20" text-anchor="middle">tubo_gestionAPP</text>
+<text x="220.0" y="682.2" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">compromisos y asignación (T1)</text>
+<text x="220.0" y="699.2" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">avances con adjuntos (T2)</text>
+<text x="220.0" y="716.2" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">auditoría de correcciones y ediciones</text>
+<rect x="420" y="616" width="360" height="120" rx="8" fill="#FFFFFF" stroke="#43A047" stroke-width="1.5"/>
+<text x="600.0" y="654.7" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">Territorio y comunidad</text>
+<text x="600.0" y="673.7" font-size="11" font-weight="normal" fill="#1B5E20" text-anchor="middle">delegacionesAPP · comunidadAPP</text>
+<text x="600.0" y="690.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">organizacionesAPP · oficinaPartesAPP</text>
+<text x="600.0" y="707.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">atencionSocialAPP · beneficiosAPP</text>
+<rect x="800" y="616" width="360" height="120" rx="8" fill="#FFFFFF" stroke="#43A047" stroke-width="1.5"/>
+<text x="980.0" y="654.7" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">Emergencias y reportes</text>
+<text x="980.0" y="673.7" font-size="11" font-weight="normal" fill="#1B5E20" text-anchor="middle">emergenciasTerritorialesAPP</text>
+<text x="980.0" y="690.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">reportesCiudadanosAPP</text>
+<text x="980.0" y="707.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">pantallas web y API</text>
+<rect x="40" y="748" width="1120" height="32" rx="8" fill="#E8F5E9" stroke="#81C784" stroke-width="1.5"/>
+<text x="600.0" y="767.5" font-size="11" font-weight="normal" fill="#263238" text-anchor="middle">Reglas transversales: ámbito por delegación · separación de funciones (nadie verifica lo que cargó) · auditoría de quién registró, corrigió o verificó · validaciones · CSRF y cabeceras de seguridad</text>
+<polyline points="320,384 320,444" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<polyline points="890,384 890,444" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<path d="M60,852 L60,960 A190.0,16 0 0 0 440,960 L440,852" fill="#FFF3E0" stroke="#FB8C00" stroke-width="1.5"/>
+<ellipse cx="250.0" cy="852" rx="190.0" ry="16" fill="#FFF3E0" stroke="#FB8C00" stroke-width="1.5"/>
+<text x="250.0" y="891.9" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">Base de datos (Django ORM)</text>
+<text x="250.0" y="910.9" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">MariaDB 10.5 en el servidor</text>
+<text x="250.0" y="928.4" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">SQLite en memoria en las pruebas</text>
+<text x="250.0" y="945.9" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">migraciones versionadas en Git</text>
+<rect x="500" y="846" width="64" height="12" rx="3" fill="#FAFAFA" stroke="#90A4AE" stroke-width="1.4"/>
+<rect x="500" y="854" width="300" height="102" rx="4" fill="#FAFAFA" stroke="#90A4AE" stroke-width="1.4"/>
+<text x="650.0" y="883.5" font-size="12.5" font-weight="bold" fill="#263238" text-anchor="middle">media/ (archivos subidos)</text>
+<text x="650.0" y="902.0" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">evidencias de actividades</text>
+<text x="650.0" y="919.0" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">adjuntos de avances</text>
+<text x="650.0" y="936.0" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">respaldos de felicitaciones y reclamos</text>
+<rect x="860" y="846" width="300" height="110" rx="8" fill="#FFFFFF" stroke="#8D6E63" stroke-width="1.5"/>
+<text x="1010.0" y="878.9" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">Caché en la base (sgr_cache)</text>
+<text x="1010.0" y="897.9" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">intentos fallidos de inicio de sesión</text>
+<text x="1010.0" y="915.4" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">compartidos entre los 3 workers</text>
+<text x="1010.0" y="932.9" font-size="11.5" font-weight="normal" fill="#546E7A" text-anchor="middle">de Gunicorn</text>
+<polyline points="250,790 250,834" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<polyline points="650,790 650,844" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<polyline points="1010,790 1010,844" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<rect x="1220" y="84" width="260" height="906" rx="10" fill="#F6F8FA" stroke="#D0D7DE" stroke-width="1.2"/>
+<text x="1236" y="104" font-size="13" font-weight="bold" fill="#34495E" text-anchor="start">Calidad y operación</text>
+<rect x="1240" y="120" width="220" height="90" rx="8" fill="#FFFFFF" stroke="#57606A" stroke-width="1.5"/>
+<text x="1350.0" y="152.2" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">GitHub</text>
+<text x="1350.0" y="171.2" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">repositorio y Pull Requests</text>
+<text x="1350.0" y="188.2" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">revisión por otra persona</text>
+<rect x="1240" y="240" width="220" height="110" rx="8" fill="#FFFFFF" stroke="#57606A" stroke-width="1.5"/>
+<text x="1350.0" y="273.7" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">GitHub Actions</text>
+<text x="1350.0" y="292.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">check y migraciones</text>
+<text x="1350.0" y="309.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">batería de Django y</text>
+<text x="1350.0" y="326.7" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">21 pruebas de navegador</text>
+<rect x="1240" y="380" width="220" height="90" rx="8" fill="#FFFFFF" stroke="#57606A" stroke-width="1.5"/>
+<text x="1350.0" y="412.2" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">Servidor AWS EC2</text>
+<text x="1350.0" y="431.2" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">Nginx, Gunicorn y MariaDB</text>
+<text x="1350.0" y="448.2" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">(diagrama de despliegue)</text>
+<rect x="1240" y="500" width="220" height="90" rx="8" fill="#FFFFFF" stroke="#57606A" stroke-width="1.5"/>
+<text x="1350.0" y="532.2" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">Respaldos</text>
+<text x="1350.0" y="551.2" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">antes de cada despliegue</text>
+<text x="1350.0" y="568.2" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">(plan, sección 8)</text>
+<rect x="1240" y="620" width="220" height="90" rx="8" fill="#FFFFFF" stroke="#57606A" stroke-width="1.5"/>
+<text x="1350.0" y="652.2" font-size="13" font-weight="bold" fill="#263238" text-anchor="middle">Monitoreo</text>
+<text x="1350.0" y="671.2" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">servicios, disco y errores</text>
+<text x="1350.0" y="688.2" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="middle">(plan, sección 9)</text>
+<polyline points="1350,210 1350,238" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<polyline points="1350,350 1350,378" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<text x="1358" y="368" font-size="10.5" font-weight="normal" fill="#546E7A" text-anchor="start">despliegue</text>
+<polyline points="30,1022 70,1022" fill="none" stroke="#37474F" stroke-width="1.4" marker-end="url(#punta)"/>
+<text x="78" y="1026" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="start">usa o depende de</text>
+<polyline points="220,1022 260,1022" fill="none" stroke="#37474F" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#punta)"/>
+<text x="268" y="1026" font-size="11" font-weight="normal" fill="#546E7A" text-anchor="start">sesión web abierta desde SGR Móvil</text>
+<text x="1480" y="1026" font-size="11" font-weight="normal" fill="#78909C" text-anchor="end">Fuente: INSTALLED_APPS, config/urls.py y los modelos de cada aplicación.</text>
+</svg>

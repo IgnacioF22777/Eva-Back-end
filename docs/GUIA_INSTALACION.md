@@ -3,11 +3,13 @@
 Guía paso a paso para instalar el Sistema de Gestión de Resultados (SGR) en un
 equipo local y en un servidor AWS EC2, actualizarlo, respaldarlo y verificarlo.
 
-Última actualización: 11-12-2026 (EVA 4: versiones verificadas en el
-servidor, revisión de seguridad con `check --deploy`, aplicación SGR Móvil,
-memoria de intercambio y respaldo automático recomendados). Versión anterior:
-21-11-2026 (`.env.example`, pruebas sin MariaDB, datos de demostración y
-alertas R6).
+Última actualización: 16-12-2026, versión definitiva del cierre de la EVA 4
+(Django 5.2.20 desplegado el 16-12-2026, 1.057 pruebas automatizadas,
+verificación del servidor del 17-12-2026 y configuración inicial del sistema
+en la Parte G).
+Versión anterior: 11-12-2026 (versiones verificadas en el servidor, revisión
+de seguridad con `check --deploy`, aplicación SGR Móvil, memoria de
+intercambio y respaldo automático recomendados).
 
 Documentos relacionados: [plan de mantención y transferencia](PLAN_MANTENCION_Y_TRANSFERENCIA.md)
 y [diagramas](diagramas/README.md).
@@ -15,10 +17,10 @@ y [diagramas](diagramas/README.md).
 > **Nunca** escribas contraseñas reales en este documento, en el repositorio ni
 > en el informe. Donde aparece `<…>` va un valor que defines tú.
 
-| Componente | Versión requerida | Instalada en el servidor (verificado el 11-12-2026) |
+| Componente | Versión requerida | Instalada en el servidor (verificado el 17-12-2026) |
 |---|---|---|
 | Python | 3.13 | 3.13.15 (entorno `venv313`) |
-| Django | 5.2 LTS (ver `requirements.txt`) | 5.2.19 |
+| Django | 5.2 LTS (ver `requirements.txt`) | 5.2.20, desplegada el 16-12-2026 |
 | Base de datos | MariaDB 10.5+ o MySQL 8 | MariaDB 10.5.29 |
 | Servidor web | Nginx + Gunicorn | Nginx 1.30.4 y Gunicorn 23.0.0 (3 workers) |
 | Sistema operativo | Amazon Linux 2023 | Amazon Linux 2023.12 |
@@ -101,6 +103,8 @@ python manage.py createsuperuser
 ```
 
 Sin `createsuperuser` la base no tiene usuarios y nadie puede iniciar sesión.
+Con el sistema instalado, la Parte G explica cómo dejarlo listo para los
+usuarios (delegaciones, cargos, cuentas, período y metas).
 
 ### A6. Datos (opcionales)
 
@@ -168,10 +172,21 @@ python manage.py test                                  # sobre MariaDB (usa el .
 python manage.py test --settings=config.settings_pruebas   # sin MariaDB ni .env (SQLite en memoria)
 ```
 
-Resultado esperado al 11-12-2026: **965 pruebas OK** en `main` (commit
-`852a640`, integración EVA 4). Con los PR #51 (pruebas OWASP) y #52
-(validación de cálculos), pendientes de fusión, son **1010**. Cada PR que
-agrega pruebas debe actualizar este número.
+Resultado esperado al 17-12-2026 en `main` (commit `e596eaf`, con los PR #58
+a #60): **1.057 pruebas OK**, 1.036 de Django y 21 de navegador. Cada PR
+que agrega pruebas debe actualizar este número.
+
+Las pruebas de navegador (etiqueta `selenium`) abren Chrome o Edge; si no hay
+ninguno instalado, se omiten. Para correr cada grupo por separado:
+
+```bash
+python manage.py test --settings=config.settings_pruebas --exclude-tag selenium   # 1.036 de Django
+python manage.py test --settings=config.settings_pruebas --tag selenium           # 21 de navegador
+```
+
+Para elegir el navegador se define `SGR_NAVEGADOR` (`chrome` o `edge`); con
+`SGR_SELENIUM_OBLIGATORIO=1` fallan en vez de omitirse si no hay navegador.
+En PowerShell: `$env:SGR_NAVEGADOR = "edge"`.
 
 `check` no debe mostrar advertencias `sgr.W001`/`sgr.W002`; si aparecen, las
 versiones instaladas no coinciden con `requirements.txt`
@@ -221,7 +236,7 @@ echo '/swapfile swap swap defaults 0 0' | sudo tee -a /etc/fstab
 swapon --show                              # debe listar /swapfile
 ```
 
-> Al 11-12-2026 el servidor **no** tiene memoria de intercambio. Queda
+> Al 17-12-2026 el servidor **no** tiene memoria de intercambio. Queda
 > recomendado en el [plan de mantención](PLAN_MANTENCION_Y_TRANSFERENCIA.md).
 
 ### B3. MariaDB
@@ -368,9 +383,9 @@ sudo nginx -t && sudo systemctl reload nginx
 
 Antes de activar HTTPS (B9) las direcciones son `http://<IP>/…`; después,
 `https://<dominio>/…`. La última columna es el resultado del servidor del
-proyecto el 11-12-2026 (`https://44-217-180-71.sslip.io`).
+proyecto el 17-12-2026 (`https://44-217-180-71.sslip.io`, commit `71615e2`).
 
-| Comprobación | Resultado esperado | 11-12-2026 |
+| Comprobación | Resultado esperado | 17-12-2026 |
 |---|---|---|
 | `/seguridad/login/` | 200, página con estilos | 200 |
 | `/admin/` | 404 (Django Admin cerrado) | 404 |
@@ -385,7 +400,7 @@ proyecto el 11-12-2026 (`https://44-217-180-71.sslip.io`).
 | 5 contraseñas erróneas seguidas | El 6.º intento responde 429 | — |
 | `systemctl is-active nginx gunicorn mariadb` | `active` × 3 | `active` × 3 |
 | `manage.py showmigrations --plan \| grep -c "\[ \]"` | 0 (sin migraciones pendientes) | 0 |
-| `manage.py check --deploy` | Sin errores; las advertencias se revisan con la tabla de B5 | Sin errores; advertencias revisadas |
+| `manage.py check --deploy` | Sin errores; las advertencias se revisan con la tabla de B5 | Sin errores; 3 advertencias, las esperadas en B5 |
 
 ### B9. HTTPS con Let's Encrypt
 
@@ -562,7 +577,7 @@ Respalda también la carpeta `media/` (evidencias subidas):
 
 ### D2. Respaldo automático diario (recomendado)
 
-Al 11-12-2026 los respaldos se hacen a mano antes de cada despliegue. Para
+Al 16-12-2026 los respaldos se hacen a mano antes de cada despliegue. Para
 no perder más de un día de datos, se recomienda programar uno diario con
 `systemd` (Amazon Linux 2023 no trae `cron`).
 
@@ -720,6 +735,32 @@ un avance de la propia delegación.
 
 ---
 
+## Parte G. Configuración inicial del SGR (primer uso)
+
+Con el sistema instalado (A5 o B5) y antes de que entren los usuarios, una
+cuenta con perfil Administrador lo configura desde la interfaz web. El orden
+importa: cada paso usa lo que se creó en el anterior. El uso diario de cada
+perfil está en el manual de usuario.
+
+| Paso | Menú | Qué se hace |
+|---|---|---|
+| 1. Delegaciones y servicios | General › Delegaciones › «+ Nueva delegación» | Crear las delegaciones y sus servicios. Con `import_data` (A6) se cargan las de ejemplo. |
+| 2. Cargos | Seguridad › Cargos › «+ Nuevo Cargo» | Crear los cargos del descriptor. Con `cargar_cargos_metas` (A6) se cargan los 8 cargos y sus metas del T3 2026. |
+| 3. Usuarios | Seguridad › Usuarios › «+ Nuevo Usuario» | Crear cada cuenta con su RUT, perfil (Administrador, Coordinador o Funcionario), delegación y cargo. La primera vez, el usuario debe cambiar la contraseña temporal. |
+| 4. Catálogo de actividades | Gestión SGR › Catálogo de Actividades › «+ Nueva Actividad» | Código, nombre, área y tipo de gestión de cada actividad que se registra. |
+| 5. Período | Gestión SGR › Gestión de Períodos › «+ Nuevo Período» | Código (por ejemplo `2027-T1`), nombre y fechas. Los períodos no pueden cruzarse. No marcar «Período cerrado»: un período cerrado ya no se edita. |
+| 6. Días computables | Gestión SGR › Detalle de Período › «+ Nuevo Detalle» | Tramos del período con sus días computables (feriados y días sin atención). |
+| 7. Metas por cargo | Gestión SGR › Gestión de Metas › «+ Nueva Meta» | Período, cargo, actividad del catálogo, valor objetivo y ponderación. Las metas de un cargo no pueden pasar del 100 % en el período. |
+| 8. Metas por funcionario (opcional) | Gestión SGR › Metas por Funcionario › «+ Asignar meta» | Cantidad exigida y ponderación propias de una persona. Reemplazan las de su cargo solo para ella; sin asignación, usa la meta del cargo. Sus metas del trimestre tampoco pueden pasar del 100 %. |
+| 9. Reglas de la matriz | Matriz SGR › Configuración de porcentajes | Bono por felicitación, descuento por reclamo y si las felicitaciones respetan el tope. |
+| 10. Comprobar | Actividades › Dashboard de la delegación | Con las primeras actividades aprobadas aparecen el avance, el cumplimiento por funcionario (semáforo) y los pendientes de verificar. |
+
+Al terminar el trimestre: revisar los cálculos (plan de mantención,
+sección 5) y cerrar el período desde Gestión de Períodos. El cierre no se
+puede deshacer.
+
+---
+
 ## Problemas comunes
 
 | Síntoma | Causa y solución |
@@ -749,6 +790,10 @@ La guía debe probarla una persona distinta de quien la escribió.
 |---|---|---|---|
 | A. Local | Ignacio Figueroa (caso CM-007, siguiendo la guía al pie de la letra) | 26-11-2026 | Aprobada en Linux (EC2, carpeta, entorno y base nuevos): `pip install`, `migrate`, `crear_roles`, `createsuperuser`, datos de ejemplo y demo, `check` sin advertencias, ingreso con el superusuario y 818 pruebas OK en 34 s. Incidencia: esta sección decía 691 pruebas (DEF-19, corregido). `importar_organizaciones` no se ejecutó porque la planilla no está en el repositorio. Pendiente: que la pruebe una persona distinta del autor y en Windows. |
 | B. Servidor nuevo | | | |
+| A7. Pruebas automatizadas | Ignacio Figueroa | 17-12-2026 | Aprobada en `main` `e596eaf` (PR #58 a #60): 1.036 pruebas de Django y 21 de navegador en Chrome, todas OK. |
+| A7. Pruebas automatizadas | Ignacio Figueroa | 16-12-2026 | Aprobada en `main` `71615e2` con Django 5.2.20: 1.021 pruebas de Django en 44 s y 21 de navegador en Chrome en 55 s, todas OK. |
+| B8. Verificación del servidor en uso | Ignacio Figueroa | 17-12-2026 | Aprobada después del despliegue de `71615e2` (Django 5.2.20), desde fuera de AWS y por SSH en modo lectura: todas las comprobaciones de la tabla de B8 con el resultado esperado, servicios activos, 0 migraciones pendientes y `check --deploy` sin errores. El 16-12-2026, antes del despliegue (`ff3ab86`), también se aprobó, con el certificado vigente por 67 días. Sigue sin memoria de intercambio. |
 | B8. Verificación del servidor en uso | Ignacio Figueroa | 11-12-2026 | Aprobada desde fuera de AWS y por SSH en modo lectura: login 200, `/admin/` y `/media/` 404, `/phpmyadmin/` no accesible, Swagger 200, `/api/yo/` sin token 401, HTTP → 301 a HTTPS, cabeceras de seguridad presentes, servicios activos, 0 migraciones pendientes (commit `852a640`) y certificado vigente hasta el 22-02-2027. Observaciones para el plan de mantención: sin memoria de intercambio y sin respaldo automático. |
 | C. Actualización | Ignacio Figueroa | 25-11-2026 | Despliegue del commit `1a9b883` (PR #30) con respaldo previo `evaluacion_db_pre_pr30_20261125_130201.sql`. |
 | D. Respaldo y restauración | Ignacio Figueroa (caso CM-008) | 26-11-2026 | Aprobada: «Dump completed», restauración sin errores en `restauracion_prueba`, 44 tablas y 4.319 registros idénticos a la base original; base de prueba eliminada. |
+| G. Configuración inicial | Ignacio Figueroa | 16-12-2026 | Pasos 5, 7, 8 y 10 recorridos en una copia local con datos de prueba: período `2027-T1`, meta de un cargo, asignación a una funcionaria y dashboard, con sus mensajes de confirmación. Los registros de prueba se borraron después. |

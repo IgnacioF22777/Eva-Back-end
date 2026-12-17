@@ -1,5 +1,5 @@
 @startuml DiagramaDespliegueAWS
-' Versión PlantUML del diagrama de despliegue (actualizada el 11-12-2026).
+' Versión PlantUML del diagrama de despliegue (actualizada el 17-12-2026).
 ' La imagen docs/DiagramaDespliegueAWS.png se genera desde
 ' docs/diagramas/despliegue_aws.svg (docs/diagramas/generar_diagramas.py);
 ' este archivo describe lo mismo para quien use PlantUML.
@@ -12,7 +12,7 @@ skinparam defaultFontName "Segoe UI"
 skinparam ArrowColor #37474F
 skinparam NodeBorderColor #263238
 
-title Diagrama de Despliegue (Vista Física) — SGR Municipalidad de La Serena en AWS\nEstado verificado el 11-12-2026 · main en el commit 852a640
+title Diagrama de Despliegue (Vista Física) — SGR Municipalidad de La Serena en AWS\nEstado verificado el 17-12-2026 · desplegado: commit 71615e2 (16-12-2026), con Django 5.2.20
 
 actor "Usuarios del SGR\n(navegador web)" as usuario
 node "SGR Móvil\n(aplicación Android)" as movil
@@ -38,7 +38,7 @@ node "AWS Cloud" as aws {
 
           node "Gunicorn 23.0.0\n3 workers · servicio systemd" as gunicorn {
             artifact "config.wsgi:application\n(WSGI)" as wsgi
-            artifact "Entorno virtual venv313\nPython 3.13.15 · Django 5.2.19 LTS\nDRF + Simple JWT + drf-spectacular" as venv
+            artifact "Entorno virtual venv313\nPython 3.13.15 · Django 5.2.20 LTS\nDRF + Simple JWT + drf-spectacular" as venv
 
             package "Aplicaciones Django (16)" as apps {
               component "apiAPP" as a1
